@@ -7,8 +7,14 @@ import { PrintButton } from './PrintButton';
 
 export default async function CetakSertifikat({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  
+  const parsedId = parseInt(id);
+  if (isNaN(parsedId)) {
+    notFound();
+  }
+
   const peserta = await prisma.peserta.findUnique({
-    where: { id: parseInt(id) },
+    where: { id: parsedId },
     include: { agenda: true }
   });
 
