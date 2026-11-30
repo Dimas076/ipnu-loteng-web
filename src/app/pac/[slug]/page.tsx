@@ -1,61 +1,61 @@
-"use client";
-
-import { useParams } from "next/navigation";
-import Link from "next/link";
 import { MainLayout } from "@/components/layouts/MainLayout";
-import { ArrowLeft, MapPin, Users, Building, Info, FileText } from "lucide-react";
+import { ArrowLeft, MapPin, Users, Building, Info, FileText, CheckCircle2 } from "lucide-react";
+import Link from "next/link";
+import prisma from "@/lib/prisma";
+import { notFound } from "next/navigation";
 
-// Reuse mock data for now
-const MOCK_PAC = [
-  { slug: "praya", name: "PAC IPNU Praya", address: "Kec. Praya", members: 120, pk: 12, pr: 8, ketua: "Ahmad Fauzi", masaKhidmah: "2024-2026", kontak: "081234567890", deskripsi: "PAC IPNU Praya merupakan salah satu pimpinan anak cabang teraktif di Lombok Tengah dengan berbagai program kaderisasi dan sosial kemasyarakatan." },
-  { slug: "praya-tengah", name: "PAC IPNU Praya Tengah", address: "Kec. Praya Tengah", members: 85, pk: 8, pr: 5, ketua: "Budi Santoso", masaKhidmah: "2023-2025", kontak: "081234567891", deskripsi: "PAC IPNU Praya Tengah berfokus pada pengembangan potensi pelajar di bidang akademik dan keagamaan." },
-  // fallback for others
-];
+export const revalidate = 60;
 
-export default function PacDetailPage() {
-  const { slug } = useParams();
-  
-  // Find PAC or use a fallback mock
-  const pac = MOCK_PAC.find(p => p.slug === slug) || { 
-    slug: slug as string, 
-    name: `PAC IPNU ${String(slug).replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase())}`, 
-    address: `Kec. ${String(slug).replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase())}`, 
-    members: 100, 
-    pk: 10, 
-    pr: 5, 
-    ketua: "Fulan bin Fulan", 
-    masaKhidmah: "2024-2026", 
-    kontak: "0812xxxxxx",
-    deskripsi: "Informasi detail mengenai Pimpinan Anak Cabang ini sedang dalam tahap pembaruan data oleh admin cabang."
-  };
+export default async function PacDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+  const resolvedParams = await params;
+  const slug = resolvedParams.slug;
+
+  const pac = await prisma.pAC.findUnique({
+    where: { slug }
+  });
+
+  if (!pac) {
+    notFound();
+  }
+
+  const cleanRegion = (pac.region || "").replace(/^Kec\.\s*/i, "");
 
   return (
     <MainLayout>
-      <div className="bg-muted/30 min-h-screen pb-20">
+      <div className="bg-background min-h-screen pb-16 sm:pb-24">
         {/* Header Section */}
-        <div className="bg-white border-b border-border/60">
-          <div className="container mx-auto px-4 py-8 md:py-12 max-w-5xl">
-            <Link href="/pac" className="inline-flex items-center text-muted-foreground hover:text-primary mb-8 transition-colors text-sm font-medium">
-              <ArrowLeft className="h-4 w-4 mr-2" />
+        <div className="bg-surface-container-low/70 border-b border-border/60">
+          <div className="container mx-auto px-4 sm:px-6 py-8 md:py-12 max-w-5xl">
+            <Link 
+              href="/pac" 
+              className="inline-flex items-center text-muted-foreground hover:text-primary mb-6 transition-colors text-xs sm:text-sm font-semibold"
+            >
+              <ArrowLeft className="h-4 w-4 mr-1.5" />
               Kembali ke Direktori PAC
             </Link>
             
-            <div className="flex flex-row gap-4 md:gap-8 items-center md:items-start">
-              <div className="w-20 h-20 md:w-32 md:h-32 bg-primary/10 rounded-lg border border-primary/20 flex items-center justify-center font-bold md: shrink-0 text-on-primary">
-                {pac.name.charAt(9)}
+            <div className="flex flex-col sm:flex-row gap-5 sm:gap-6 items-start">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 bg-primary/10 rounded-2xl border-2 border-primary/20 flex items-center justify-center font-bold shrink-0 text-primary text-2xl sm:text-3xl">
+                {pac.name.replace(/^PAC\s+IPNU\s+/i, "").charAt(0).toUpperCase()}
               </div>
               <div className="flex-1">
-                <h1 className="text-2xl md:text-5xl font-extrabold text-foreground mb-2 md:mb-5 leading-tight tracking-tight">
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="text-[11px] font-bold text-primary px-2.5 py-0.5 rounded-full bg-primary/10 uppercase tracking-wide">
+                    {pac.status || "Aktif"}
+                  </span>
+                  <span className="text-xs text-muted-foreground">Pimpinan Anak Cabang</span>
+                </div>
+                <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-foreground mb-3 leading-tight tracking-tight">
                   {pac.name}
                 </h1>
-                <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 text-muted-foreground text-sm md:text-base font-medium">
+                <div className="flex flex-wrap items-center gap-4 text-muted-foreground text-xs sm:text-sm font-medium">
                   <div className="flex items-center">
                     <MapPin className="h-4 w-4 mr-1.5 text-primary" />
-                    {pac.address}
+                    Kecamatan {cleanRegion || "Lombok Tengah"}
                   </div>
                   <div className="flex items-center">
                     <Building className="h-4 w-4 mr-1.5 text-primary" />
-                    Masa Khidmah {pac.masaKhidmah}
+                    Wilayah PC IPNU Lombok Tengah
                   </div>
                 </div>
               </div>
@@ -64,85 +64,97 @@ export default function PacDetailPage() {
         </div>
 
         {/* Content Section */}
-        <div className="container mx-auto px-4 mt-8 max-w-5xl">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="container mx-auto px-4 sm:px-6 mt-8 sm:mt-10 max-w-5xl">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             
             {/* Left Column (Main Info) */}
-            <div className="md:col-span-2 space-y-8">
-              {/* Profil & Deskripsi */}
-              <div className="bg-white p-6 md:p-8 border border-border rounded-lg shadow-sm">
-                <div className="flex items-center mb-6">
-                  <Info className="h-5 w-5 mr-3 text-primary" />
-                  <h2 className="text-2xl font-bold">Profil PAC</h2>
+            <div className="lg:col-span-8 space-y-6 sm:space-y-8">
+              
+              {/* Profil & Kepengurusan */}
+              <div className="bg-card p-6 sm:p-8 border border-border/80 rounded-2xl shadow-sm">
+                <div className="flex items-center gap-2.5 mb-5 pb-3 border-b border-border/60">
+                  <Info className="h-5 w-5 text-primary" />
+                  <h2 className="text-lg sm:text-xl font-bold text-foreground">Profil & Kepengurusan</h2>
                 </div>
-                <p className="text-muted-foreground leading-relaxed text-base md:text-lg mb-8">
-                  {pac.deskripsi}
+                
+                <p className="text-muted-foreground leading-relaxed text-sm sm:text-base mb-6">
+                  {pac.name} merupakan struktur kepengurusan Pimpinan Anak Cabang di bawah naungan PC IPNU Kabupaten Lombok Tengah yang bertugas mengkoordinasikan dan membina kader pelajar, santri, dan komisariat di wilayah Kecamatan {cleanRegion}.
                 </p>
                 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 bg-slate-50 p-6 border border-border/60">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 sm:p-5 rounded-xl bg-surface-container-low/70 border border-border/60">
                   <div>
-                    <p className="text-xs text-muted-foreground uppercase tracking-wider font-bold mb-1">Ketua PAC</p>
-                    <p className="font-bold text-lg text-foreground">{pac.ketua}</p>
+                    <span className="text-[11px] text-muted-foreground uppercase tracking-wider font-bold block mb-1">
+                      Ketua PAC
+                    </span>
+                    <p className="font-bold text-base sm:text-lg text-foreground">
+                      {pac.chairman || "Sedang Dimutakhirkan"}
+                    </p>
                   </div>
                   <div>
-                    <p className="text-xs text-muted-foreground uppercase tracking-wider font-bold mb-1">Kontak / Telepon</p>
-                    <p className="font-bold text-lg text-foreground">{pac.kontak}</p>
+                    <span className="text-[11px] text-muted-foreground uppercase tracking-wider font-bold block mb-1">
+                      Status Kepengurusan
+                    </span>
+                    <div className="flex items-center gap-1.5 text-primary font-bold text-sm sm:text-base">
+                      <CheckCircle2 className="w-4 h-4" />
+                      <span>{pac.status || "Aktif"}</span>
+                    </div>
                   </div>
                 </div>
               </div>
 
-              {/* Ranting & Komisariat (Placeholder) */}
-              <div className="bg-white p-6 md:p-8 border border-border rounded-lg shadow-sm">
-                <div className="flex items-center mb-6">
-                  <FileText className="h-5 w-5 mr-3 text-primary" />
-                  <h2 className="text-2xl font-bold">Daftar Ranting & Komisariat</h2>
+              {/* Ranting & Komisariat */}
+              <div className="bg-card p-6 sm:p-8 border border-border/80 rounded-2xl shadow-sm">
+                <div className="flex items-center gap-2.5 mb-4 pb-3 border-b border-border/60">
+                  <FileText className="h-5 w-5 text-primary" />
+                  <h2 className="text-lg sm:text-xl font-bold text-foreground">Basis Kaderisasi</h2>
                 </div>
-                <div className="py-12 px-6 text-center border-2 border-dashed border-border/60 bg-slate-50/50">
-                  <p className="text-muted-foreground text-sm">
-                    Daftar lengkap Pimpinan Ranting dan Komisariat di wilayah ini sedang dalam proses pembaruan oleh admin cabang.
+                <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed mb-4">
+                  Struktur PAC ini menaungi <strong className="text-foreground">{pac.pr || 0} Pimpinan Ranting (Desa)</strong> dan <strong className="text-foreground">{pac.pk || 0} Pimpinan Komisariat (Sekolah/Pesantren)</strong> dengan total estimasi <strong className="text-foreground">{pac.members || 0} kader dan anggota</strong> aktif.
+                </p>
+                <div className="py-8 px-6 text-center border border-dashed border-border/80 rounded-xl bg-surface-container-low/40">
+                  <p className="text-muted-foreground text-xs sm:text-sm">
+                    Rincian nama sekolah/pesantren dan desa binaan sedang dalam proses digitalisasi oleh tim administrasi cabang.
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* Right Column (Stats Widget) */}
-            <div className="md:col-span-1 space-y-6">
-              <div className="bg-white p-6 border border-border rounded-lg sticky top-24 shadow-sm">
-                <h3 className="text-lg font-bold mb-6 border-b border-border pb-4 uppercase tracking-wider text-primary">Statistik</h3>
+            {/* Right Column (Metrics Summary) */}
+            <div className="lg:col-span-4">
+              <div className="bg-card p-6 border border-border/80 rounded-2xl shadow-sm space-y-6">
+                <h3 className="text-sm font-bold pb-3 border-b border-border/60 uppercase tracking-widest text-primary">
+                  Statistik Wilayah
+                </h3>
                 
-                <div className="space-y-6">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center">
-                      <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mr-4 text-on-primary">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between p-3 rounded-xl bg-surface-container-low/80 border border-border/40">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center text-primary">
                         <Users className="h-5 w-5" />
                       </div>
-                      <span className="font-bold text-sm">Anggota</span>
+                      <span className="font-bold text-xs sm:text-sm text-foreground">Kader & Anggota</span>
                     </div>
-                    <span className="text-3xl font-black text-primary">{pac.members}</span>
+                    <span className="text-xl sm:text-2xl font-black text-primary">{pac.members || 0}</span>
                   </div>
                   
-                  <div className="w-full h-px bg-border/40 my-2"></div>
-                  
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center">
-                      <div className="w-12 h-12 bg-slate-100 rounded-lg flex items-center justify-center mr-4 text-slate-600">
+                  <div className="flex items-center justify-between p-3 rounded-xl bg-surface-container-low/80 border border-border/40">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center text-primary">
                         <Building className="h-5 w-5" />
                       </div>
-                      <span className="font-bold text-sm">Ranting</span>
+                      <span className="font-bold text-xs sm:text-sm text-foreground">Pimpinan Ranting</span>
                     </div>
-                    <span className="text-2xl font-bold text-foreground">{pac.pr}</span>
+                    <span className="text-xl sm:text-2xl font-bold text-foreground">{pac.pr || 0}</span>
                   </div>
-                  
-                  <div className="w-full h-px bg-border/40 my-2"></div>
 
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center">
-                      <div className="w-12 h-12 bg-slate-100 rounded-lg flex items-center justify-center mr-4 text-slate-600">
+                  <div className="flex items-center justify-between p-3 rounded-xl bg-surface-container-low/80 border border-border/40">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center text-primary">
                         <Building className="h-5 w-5" />
                       </div>
-                      <span className="font-bold text-sm">Komisariat</span>
+                      <span className="font-bold text-xs sm:text-sm text-foreground">Komisariat</span>
                     </div>
-                    <span className="text-2xl font-bold text-foreground">{pac.pk}</span>
+                    <span className="text-xl sm:text-2xl font-bold text-foreground">{pac.pk || 0}</span>
                   </div>
                 </div>
               </div>
