@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Image as ImageIcon, Loader2 } from "lucide-react";
 import { GallerySlideshow } from "@/components/ui/GallerySlideshow";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface GaleriPhoto {
   id: number;
@@ -65,10 +66,14 @@ export default function GaleriPage() {
 
       <div className="container mx-auto px-4 py-6 md:py-8 max-w-6xl">
 
-        {/* Loading State */}
+        {/* Loading State Skeleton */}
         {loading && (
-          <div className="flex justify-center items-center py-24">
-            <Loader2 className="w-8 h-8 text-primary animate-spin" />
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            {[...Array(8)].map((_, i) => (
+              <div key={i} className="aspect-[4/3] rounded-xl overflow-hidden bg-card border border-border/60">
+                <Skeleton className="w-full h-full rounded-xl" />
+              </div>
+            ))}
           </div>
         )}
 

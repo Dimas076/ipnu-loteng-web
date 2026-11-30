@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { MainLayout } from "@/components/layouts/MainLayout";
 import { ArrowRight, ChevronDown, UploadCloud } from "lucide-react";
 import axios from "@/lib/axios";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function DaftarAgendaPage() {
   const { slug } = useParams();
@@ -66,8 +67,20 @@ export default function DaftarAgendaPage() {
   if (loading) {
     return (
       <MainLayout>
-        <div className="min-h-[60vh] flex items-center justify-center">
-          <span className="animate-spin border-4 border-primary/20 border-t-primary rounded-full h-12 w-12"></span>
+        <div className="min-h-screen py-12 px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl mx-auto bg-card rounded-xl shadow-sm border border-border p-8 space-y-6">
+            <div className="space-y-2 text-center flex flex-col items-center">
+              <Skeleton className="h-7 w-48" />
+              <Skeleton className="h-4 w-72" />
+            </div>
+            <div className="space-y-4 pt-4">
+              <Skeleton className="h-10 w-full rounded-lg" />
+              <Skeleton className="h-10 w-full rounded-lg" />
+              <Skeleton className="h-10 w-full rounded-lg" />
+              <Skeleton className="h-24 w-full rounded-lg" />
+              <Skeleton className="h-12 w-full rounded-lg" />
+            </div>
+          </div>
         </div>
       </MainLayout>
     );
@@ -131,11 +144,18 @@ export default function DaftarAgendaPage() {
                   type="tel"
                   id="wa"
                   required
+                  pattern="^[0-9]+$"
+                  title="Nomor WhatsApp tidak boleh menggunakan spasi atau tanda strip (-). Hanya angka."
                   value={formData.wa}
                   onChange={(e) => setFormData({...formData, wa: e.target.value})}
                   placeholder="Contoh: 081234567890"
-                  className="w-full px-4 py-3 rounded-md border border-outline-variant focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors bg-white text-on-surface"
+                  className={`w-full px-4 py-3 rounded-md border focus:outline-none focus:ring-2 transition-colors bg-white text-on-surface ${/[\s-]/.test(formData.wa) ? 'border-red-500 focus:ring-red-500/50 focus:border-red-500' : 'border-outline-variant focus:ring-primary/50 focus:border-primary'}`}
                 />
+                {/[\s-]/.test(formData.wa) && (
+                  <p className="text-red-500 text-xs mt-1 font-medium">
+                    ⚠️ Harap hapus spasi atau tanda strip (-). Gunakan angka saja!
+                  </p>
+                )}
               </div>
               <div>
                 <label htmlFor="email" className="block text-sm font-medium text-on-surface mb-2">

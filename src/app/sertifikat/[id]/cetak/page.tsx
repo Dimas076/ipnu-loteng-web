@@ -57,56 +57,59 @@ export default async function CetakSertifikat({ params }: { params: Promise<{ id
         {/* Corner Decorations */}
         <div className="absolute top-0 left-0 w-64 h-64 bg-primary/5 rounded-br-full z-0"></div>
         <div className="absolute bottom-0 right-0 w-80 h-80 bg-primary/10 rounded-tl-full z-0"></div>
-        
+
+
         {/* Certificate Content */}
-        <div className="relative z-10 w-full h-full flex flex-col items-center justify-center p-16 text-center">
+        <div className="relative z-20 w-full h-full flex flex-col items-center justify-center px-48 text-center pt-16">
           
-          <div className="flex items-center gap-6 mb-8">
-            <div className="w-24 h-24 bg-surface-variant rounded-full flex items-center justify-center text-primary font-bold overflow-hidden">
-              <img src="/ipnu-logo.png" alt="IPNU Logo" className="w-full h-full object-contain p-2" onError={(e) => { e.currentTarget.style.display='none' }} />
-            </div>
-            <div className="text-left">
-              <h1 className="text-3xl font-black text-primary tracking-widest uppercase">Pimpinan Cabang</h1>
-              <h2 className="text-2xl font-bold text-slate-700 tracking-wider">Ikatan Pelajar Nahdlatul Ulama</h2>
-              <p className="text-slate-500 font-medium">Kabupaten Lombok Tengah</p>
-            </div>
+          {/* Header Logos */}
+          <div className="flex gap-4 mb-10 items-center justify-center">
+             {peserta.agenda.sertifikat_logos && peserta.agenda.sertifikat_logos.length > 0 ? (
+                peserta.agenda.sertifikat_logos.map((logo: string, idx: number) => (
+                  <div key={idx} className="h-16 w-16 rounded-full flex items-center justify-center overflow-hidden">
+                    <img src={logo} alt={`Logo ${idx+1}`} className="h-full w-full object-contain" />
+                  </div>
+                ))
+             ) : (
+                <div className="h-16 w-16 rounded-full flex items-center justify-center overflow-hidden">
+                  <img src="/ipnu-logo.png" alt="Logo Default" className="h-full w-full object-contain" />
+                </div>
+             )}
           </div>
           
-          <h1 className="text-6xl font-black text-slate-800 tracking-widest uppercase mb-4" style={{ fontFamily: 'serif' }}>
-            Sertifikat
+          <h1 className="text-[3.2rem] font-medium tracking-[0.05em] text-[#0f4d31] mb-8" style={{ fontFamily: 'serif' }}>
+            PIAGAM PENGHARGAAN
           </h1>
-          <p className="text-xl text-primary font-bold tracking-widest uppercase mb-12">
-            Penghargaan / Kepesertaan
-          </p>
           
-          <p className="text-lg text-slate-600 mb-4">Diberikan Kepada:</p>
+          <p className="text-xl text-slate-900 font-medium mb-12">Diberikan kepada:</p>
           
-          <h2 className="text-5xl font-bold text-slate-900 border-b-2 border-primary/30 pb-2 mb-2 inline-block px-12" style={{ fontFamily: 'serif', fontStyle: 'italic' }}>
+          <h2 className="text-[3.5rem] font-bold text-slate-900 pb-2 mb-0 leading-none" style={{ fontFamily: 'serif', fontStyle: 'italic' }}>
             {peserta.nama_lengkap}
           </h2>
-          <p className="text-lg text-slate-500 font-medium mb-12 uppercase tracking-widest">Utusan: {peserta.asal_pimpinan || "-"}</p>
+          <div className="w-full max-w-3xl border-b-[4px] border-slate-900 mb-12 mt-2"></div>
           
-          <p className="text-xl text-slate-700 max-w-3xl leading-relaxed">
-            Atas partisipasinya sebagai <strong>PESERTA</strong> dalam kegiatan:<br/>
-            <strong className="text-2xl text-primary mt-2 block">{peserta.agenda.title}</strong>
-          </p>
-          
-          <p className="text-slate-600 mt-4 font-medium">
-            Yang diselenggarakan pada tanggal {new Date(peserta.agenda.date).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })} di {peserta.agenda.location || 'Lombok Tengah'}.
+          <p className="text-lg text-slate-900 font-bold max-w-3xl leading-relaxed mb-auto px-4">
+            Atas dedikasinya sebagai PESERTA pada kegiatan {peserta.agenda.title} Pimpinan Cabang IPNU Lombok Tengah yang diselenggarakan pada tanggal {new Date(peserta.agenda.date).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })} di {peserta.agenda.location || 'Lombok Tengah'}.
           </p>
           
           {/* Signatures */}
-          <div className="absolute bottom-16 w-full flex justify-between px-32 mt-12">
-            <div className="flex flex-col items-center">
-              <p className="text-slate-600 font-medium mb-16">Ketua PC IPNU</p>
-              <div className="w-48 border-b-2 border-slate-400 mb-2"></div>
-              <p className="font-bold text-slate-800">M. Rekam Kurniawan</p>
+          <div className="w-full max-w-4xl flex justify-between px-4 mt-16 pb-12">
+            <div className="flex flex-col items-center w-52">
+              <div className="w-full border-b-[2px] border-slate-900 mb-3"></div>
+              <p className="font-bold text-slate-900 text-lg">{peserta.agenda.sertifikat_ketua_panitia || "Muhammad Nabil"}</p>
+              <p className="text-slate-800 text-sm">Ketua Panitia</p>
             </div>
             
-            <div className="flex flex-col items-center">
-              <p className="text-slate-600 font-medium mb-16">Ketua Panitia</p>
-              <div className="w-48 border-b-2 border-slate-400 mb-2"></div>
-              <p className="font-bold text-slate-800">.................................</p>
+            <div className="flex flex-col items-center w-52">
+              <div className="w-full border-b-[2px] border-slate-900 mb-3"></div>
+              <p className="font-bold text-slate-900 text-lg">{peserta.agenda.sertifikat_sekretaris || "Muhammad Fatoni"}</p>
+              <p className="text-slate-800 text-sm">Sekretaris Panitia</p>
+            </div>
+
+            <div className="flex flex-col items-center w-52">
+              <div className="w-full border-b-[2px] border-slate-900 mb-3"></div>
+              <p className="font-bold text-slate-900 text-lg">{peserta.agenda.sertifikat_ketua_pc || "Muhamad Syafari"}</p>
+              <p className="text-slate-800 text-sm">Ketua PC IPNU/IPPNU</p>
             </div>
           </div>
           

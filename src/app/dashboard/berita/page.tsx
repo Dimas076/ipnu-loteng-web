@@ -5,6 +5,7 @@ import Link from "next/link";
 import axios from "@/lib/axios";
 import { Button } from "@/components/ui/button";
 import { Plus, Edit, Trash2, FileText, Search, Filter, MoreHorizontal, Share2 } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function BeritaPage() {
   const [posts, setPosts] = useState<any[]>([]);
@@ -127,14 +128,23 @@ export default function BeritaPage() {
             </thead>
             <tbody className="divide-y divide-border">
               {loading ? (
-                <tr>
-                  <td colSpan={5} className="px-6 py-12 text-center">
-                    <div className="flex flex-col items-center justify-center space-y-3">
-                      <div className="animate-spin rounded-full h-8 w-8 border-2 border-primary border-t-transparent"></div>
-                      <p className="text-muted-foreground font-medium">Memuat data berita...</p>
-                    </div>
-                  </td>
-                </tr>
+                [...Array(5)].map((_, i) => (
+                  <tr key={i}>
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-3">
+                        <Skeleton className="w-12 h-12 rounded-lg shrink-0" />
+                        <div className="space-y-2 flex-1">
+                          <Skeleton className="h-4 w-3/4" />
+                          <Skeleton className="h-3 w-1/2" />
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4"><Skeleton className="h-4 w-20" /></td>
+                    <td className="px-6 py-4"><Skeleton className="h-6 w-16 rounded-full" /></td>
+                    <td className="px-6 py-4"><Skeleton className="h-4 w-24" /></td>
+                    <td className="px-6 py-4 text-center"><Skeleton className="h-8 w-16 mx-auto rounded-lg" /></td>
+                  </tr>
+                ))
               ) : filteredPosts.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-6 py-16 text-center">

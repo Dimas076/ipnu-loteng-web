@@ -5,9 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import axios from "@/lib/axios";
 import { MainLayout } from "@/components/layouts/MainLayout";
-import { Calendar as CalendarIcon, MapPin, Users, ArrowRight, ChevronLeft, ChevronRight, CheckCircle2, Clock } from "lucide-react";
+import { Calendar as CalendarIcon, MapPin, ChevronLeft, ChevronRight, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function AgendaPage() {
   const router = useRouter();
@@ -16,7 +16,6 @@ export default function AgendaPage() {
   const [loading, setLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState("Semua");
 
-  // Calendar State
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
 
@@ -69,7 +68,10 @@ export default function AgendaPage() {
     return { ...calDay, hasEvent, isActive: isSelected, isToday };
   });
 
-  const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+  const monthNames = [
+    "Januari", "Februari", "Maret", "April", "Mei", "Juni", 
+    "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+  ];
 
   useEffect(() => {
     const fetchData = async () => {
@@ -78,10 +80,10 @@ export default function AgendaPage() {
           axios.get("/api/agenda"),
           axios.get("/api/galeri?limit=3")
         ]);
-        setAgendas(agendaRes.data.data);
-        setGalleries(galleryRes.data.data);
+        setAgendas(agendaRes.data.data || []);
+        setGalleries(galleryRes.data.data || []);
       } catch (error) {
-        console.error("Gagal memuat data", error);
+        console.error("Gagal memuat agenda kegiatan:", error);
       } finally {
         setLoading(false);
       }
@@ -103,165 +105,178 @@ export default function AgendaPage() {
   const featuredEvent = filteredAgendas.length > 0 ? filteredAgendas[0] : null;
   const regularEvents = filteredAgendas.length > 1 ? filteredAgendas.slice(1) : [];
 
-  const getCategoryColor = (category: string) => {
-    switch(category) {
-      case 'Rapat': return { bg: '#e3f2fd', text: '#1565c0' };
-      case 'Pelatihan': return { bg: '#ffcc80', text: '#e65100' };
-      case 'Kaderisasi': return { bg: '#e8f5e9', text: '#2e7d32' };
-      case 'Sosial': return { bg: '#fce4ec', text: '#c2185b' };
-      default: return { bg: '#f5f5f5', text: '#616161' };
+  const getCategoryClass = (category: string) => {
+    switch(category?.toLowerCase()) {
+      case 'kaderisasi': 
+        return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+      case 'pelatihan': 
+        return 'bg-amber-50 text-amber-900 border-amber-200';
+      case 'rapat': 
+        return 'bg-blue-50 text-blue-800 border-blue-200';
+      case 'sosial': 
+        return 'bg-rose-50 text-rose-800 border-rose-200';
+      default: 
+        return 'bg-surface-container text-foreground border-border';
     }
   };
 
   return (
     <MainLayout>
-      {/* HERO SECTION */}
-      <div className="bg-background relative overflow-hidden py-16 md:py-24">
-        {/* Subtle background decoration */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-primary/5 rounded-full blur-[100px] pointer-events-none"></div>
-        
-        <div className="container mx-auto px-4 relative z-10 flex flex-col items-center text-center">
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-foreground tracking-tight mb-6">
-            Agenda <span className="text-primary italic">Kegiatan.</span>
+      <div className="bg-background relative overflow-hidden py-10 sm:py-14 md:py-18 border-b border-border/60">
+        <div className="container mx-auto px-4 sm:px-6 relative z-10 flex flex-col items-center text-center max-w-3xl">
+          <p className="text-xs sm:text-sm font-bold text-primary tracking-wider uppercase mb-2">
+            PC IPNU Lombok Tengah
+          </p>
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-foreground tracking-tight mb-3">
+            Agenda Kegiatan
           </h1>
-          
-          <p className="text-muted-foreground text-lg md:text-xl max-w-2xl font-medium line-clamp-2">
-            Mari bertumbuh dan bergerak riang gembira bersama. Temukan berbagai ruang kolaborasi, mulai dari pelatihan hingga diskusi pelajar.
+          <p className="text-sm sm:text-base text-muted-foreground max-w-xl leading-relaxed">
+            Jadwal kegiatan kaderisasi, kajian keislaman, pelatihan, dan pertemuan organisasi di seluruh tingkatan PC IPNU Lombok Tengah.
           </p>
         </div>
       </div>
 
-      {/* MAIN CONTENT LAYOUT */}
-      <div className="bg-surface-container-lowest">
-        <div className="container mx-auto px-4 md:px-8 max-w-7xl py-12 md:py-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-12">
+      <div className="bg-background">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl py-8 sm:py-12 md:py-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
             
-            {/* LEFT COLUMN (8 Cols) */}
-            <div className="lg:col-span-8 flex flex-col gap-12">
+            <div className="lg:col-span-8 flex flex-col gap-8">
               
-              {/* Upcoming Events Section */}
               <section>
-                <div className="flex items-center gap-2 mb-6">
-                  <CalendarIcon className="w-6 h-6 text-primary" />
-                  <h2 className="text-xl md:text-2xl font-bold text-on-surface">Kegiatan Mendatang</h2>
+                <div className="flex items-center gap-2 mb-5">
+                  <CalendarIcon className="w-5 h-5 text-primary" />
+                  <h2 className="text-lg sm:text-xl font-bold text-foreground">Daftar Kegiatan</h2>
                 </div>
 
                 {loading ? (
-                  <div className="flex justify-center py-20">
-                    <span className="animate-spin border-4 border-primary/20 border-t-primary rounded-full h-12 w-12"></span>
+                  <div className="flex flex-col gap-4">
+                    {[...Array(3)].map((_, i) => (
+                      <div key={i} className="bg-card border border-border/70 rounded-xl p-5 flex flex-col sm:flex-row gap-4">
+                        <Skeleton className="w-full sm:w-44 h-32 rounded-lg shrink-0" />
+                        <div className="flex-1 space-y-3">
+                          <Skeleton className="h-4 w-24" />
+                          <Skeleton className="h-6 w-3/4" />
+                          <Skeleton className="h-4 w-1/2" />
+                          <Skeleton className="h-10 w-full" />
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 ) : agendas.length === 0 ? (
-                  <div className="text-center py-20 bg-surface-container rounded-xl border border-outline-variant">
-                    <CalendarIcon className="h-16 w-16 text-on-surface-variant/30 mx-auto mb-4" />
-                    <h3 className="text-xl font-medium text-on-surface">Belum ada agenda</h3>
-                    <p className="text-on-surface-variant mt-2">Belum ada agenda kegiatan yang dijadwalkan dalam waktu dekat.</p>
+                  <div className="text-center py-14 sm:py-16 bg-card rounded-xl border border-border p-6">
+                    <CalendarIcon className="h-12 w-12 text-muted-foreground/40 mx-auto mb-3" />
+                    <h3 className="text-lg font-bold text-foreground">Belum Ada Agenda Terjadwal</h3>
+                    <p className="text-sm text-muted-foreground mt-1 max-w-md mx-auto">
+                      Belum ada agenda kegiatan yang dijadwalkan dalam waktu dekat. Informasi kegiatan terbaru akan segera diperbarui.
+                    </p>
                   </div>
                 ) : (
                   <div className="flex flex-col gap-6">
                     
-                    {/* Featured Event Card */}
                     {featuredEvent && (
-                      <div className="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm overflow-hidden flex flex-col md:flex-row">
-                        <div className="w-full md:w-5/12 relative min-h-64 bg-surface-variant">
+                      <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden flex flex-col md:flex-row hover:border-primary/40 transition-colors">
+                        <div className="w-full md:w-5/12 relative aspect-[16/10] md:aspect-auto min-h-[220px] bg-muted">
                           <img 
                             src={featuredEvent.image || "https://images.unsplash.com/photo-1540575467063-178a50c2df87?q=80&w=800&auto=format&fit=crop"} 
                             alt={featuredEvent.title}
                             className="absolute inset-0 w-full h-full object-cover"
                           />
-                          {/* Date Badge over image */}
-                          <div className="absolute top-4 left-4 text-white rounded-lg px-2 py-1 flex flex-col items-center justify-center shadow-md min-w-12 border border-white/10 bg-primary">
-                            <span className="text-xs font-bold uppercase tracking-widest leading-none mb-1">
+                          <div className="absolute top-3 left-3 text-white rounded-lg px-2.5 py-1.5 flex flex-col items-center justify-center shadow-md min-w-12 bg-primary">
+                            <span className="text-[10px] font-bold uppercase tracking-wider leading-none mb-1">
                               {new Date(featuredEvent.date).toLocaleDateString('id-ID', { month: 'short' }).replace('.', '')}
                             </span>
-                            <span className="text-xl font-black leading-none">
+                            <span className="text-lg font-black leading-none">
                               {new Date(featuredEvent.date).getDate()}
                             </span>
                           </div>
                         </div>
-                        <div className="w-full md:w-7/12 p-6 md:p-8 flex flex-col">
-                          <div className="flex items-center gap-3 mb-4">
-                            <span className="px-3 py-1 rounded-full text-xs font-bold tracking-wide" style={{ backgroundColor: getCategoryColor(featuredEvent.category || 'Semua').bg, color: getCategoryColor(featuredEvent.category || 'Semua').text }}>
-                              {featuredEvent.category || 'Semua'}
+
+                        <div className="w-full md:w-7/12 p-5 sm:p-6 flex flex-col">
+                          <div className="flex items-center gap-2 mb-3">
+                            <span className={`px-2.5 py-0.5 rounded text-xs font-semibold border ${getCategoryClass(featuredEvent.category)}`}>
+                              {featuredEvent.category || 'Umum'}
                             </span>
-                            <div className="flex items-center text-xs font-semibold text-on-surface-variant">
-                              <Clock className="w-4 h-4 mr-1 text-outline" />
+                            <div className="flex items-center text-xs text-muted-foreground font-medium">
+                              <Clock className="w-3.5 h-3.5 mr-1" />
                               {new Date(featuredEvent.date).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
                               {featuredEvent.endDate ? ` - ${new Date(featuredEvent.endDate).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}` : ' - Selesai'} WITA
                             </div>
                           </div>
-                          <h3 className="text-xl md:text-2xl font-bold text-on-surface mb-3 line-clamp-2 leading-tight">
+
+                          <h3 className="text-base sm:text-xl font-bold text-foreground mb-2 line-clamp-2 leading-snug">
                             {featuredEvent.title}
                           </h3>
-                          <p className="text-on-surface-variant text-sm mb-5 line-clamp-2 leading-relaxed whitespace-pre-wrap">
-                            {featuredEvent.description || "Tidak ada deskripsi"}
+
+                          <p className="text-muted-foreground text-xs sm:text-sm mb-4 line-clamp-2 leading-relaxed">
+                            {featuredEvent.description || "Tidak ada deskripsi rinci untuk kegiatan ini."}
                           </p>
-                          <div className="flex items-start text-sm font-medium text-on-surface-variant mb-6 mt-auto">
-                            <MapPin className="w-4 h-4 mr-2 text-outline shrink-0 mt-0.5" />
-                            <span className="line-clamp-2">{featuredEvent.location || "Lokasi belum ditentukan"}</span>
+
+                          <div className="flex items-start text-xs sm:text-sm text-muted-foreground mb-5 mt-auto">
+                            <MapPin className="w-4 h-4 mr-1.5 text-primary shrink-0 mt-0.5" />
+                            <span className="line-clamp-1">{featuredEvent.location || "Lokasi belum ditentukan"}</span>
                           </div>
-                          <div className="flex flex-row gap-3">
-                            <Link href={`/agenda/${featuredEvent.id}/daftar`} className={`flex-1 ${featuredEvent.status !== 'open' ? 'pointer-events-none opacity-50' : ''}`}>
-                              <Button className="w-full text-white font-semibold rounded-md h-10 border-0 bg-primary hover:bg-primary/90" disabled={featuredEvent.status !== 'open'}>
-                                {featuredEvent.status === 'open' ? 'Daftar Sekarang' : featuredEvent.status === 'closed' ? 'Pendaftaran Ditutup' : 'Telah Selesai'}
-                              </Button>
-                            </Link>
-                            <Link href={`/agenda/${featuredEvent.id}`} className="flex-1">
-                              <Button variant="outline" className="w-full border-outline-variant text-on-surface font-semibold rounded-md h-10">
-                                Detail
-                              </Button>
-                            </Link>
+
+                          <div className="grid grid-cols-2 gap-3 pt-3 border-t border-border/50">
+                            <Button 
+                              className="w-full text-white font-semibold rounded-lg h-11 text-xs sm:text-sm"
+                              disabled={featuredEvent.status !== 'open'}
+                              asChild={featuredEvent.status === 'open'}
+                            >
+                              {featuredEvent.status === 'open' ? (
+                                <Link href={`/agenda/${featuredEvent.id}/daftar`}>Daftar Sekarang</Link>
+                              ) : (
+                                <span>{featuredEvent.status === 'closed' ? 'Pendaftaran Ditutup' : 'Telah Selesai'}</span>
+                              )}
+                            </Button>
+                            <Button variant="outline" className="w-full border-border font-semibold rounded-lg h-11 text-xs sm:text-sm" asChild>
+                              <Link href={`/agenda/${featuredEvent.id}`}>
+                                Rincian Kegiatan
+                              </Link>
+                            </Button>
                           </div>
                         </div>
                       </div>
                     )}
 
-                    {/* Regular Event Cards Grid */}
                     {regularEvents.length > 0 && (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-                        {regularEvents.map((agenda, index) => (
-                          <div key={agenda.id} className="bg-surface-container-lowest rounded-xl border border-outline-variant p-5 flex flex-col">
-                            
-                            <div className="flex items-start justify-between mb-5">
-                              {/* Gray Date Badge */}
-                              <div className="bg-surface-variant text-on-surface rounded-lg px-2 py-1.5 flex flex-col items-center justify-center min-w-12">
-                                <span className="text-xs font-bold uppercase tracking-widest text-on-surface-variant leading-none mb-1">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                        {regularEvents.map((agenda) => (
+                          <div key={agenda.id} className="bg-card rounded-xl border border-border p-5 flex flex-col hover:border-primary/40 transition-colors shadow-sm">
+                            <div className="flex items-start justify-between mb-4">
+                              <div className="bg-surface-container border border-border rounded-lg px-2.5 py-1.5 flex flex-col items-center justify-center min-w-12">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground leading-none mb-1">
                                   {new Date(agenda.date).toLocaleDateString('id-ID', { month: 'short' }).replace('.', '')}
                                 </span>
-                                <span className="text-xl font-bold leading-none text-primary">
+                                <span className="text-lg font-black leading-none text-primary">
                                   {new Date(agenda.date).getDate()}
                                 </span>
                               </div>
                               
-                              {/* Category Pill */}
-                              <span className="px-3 py-1 rounded-full text-xs font-bold tracking-wide" style={{
-                                backgroundColor: getCategoryColor(agenda.category || 'Semua').bg,
-                                color: getCategoryColor(agenda.category || 'Semua').text
-                              }}>
-                                {agenda.category || 'Semua'}
+                              <span className={`px-2.5 py-0.5 rounded text-xs font-semibold border ${getCategoryClass(agenda.category)}`}>
+                                {agenda.category || 'Umum'}
                               </span>
                             </div>
 
-                            <h3 className="text-base md:text-lg font-bold text-on-surface mb-5 line-clamp-2 leading-snug">
+                            <h3 className="text-sm sm:text-base font-bold text-foreground mb-3 line-clamp-2 leading-snug">
                               {agenda.title}
                             </h3>
                             
-                            <div className="mt-auto space-y-2 mb-6">
-                              <div className="flex items-center text-on-surface-variant text-xs md:text-sm">
-                                <Clock className="w-4 h-4 mr-2 text-outline shrink-0" />
-                                {new Date(agenda.date).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
-                                {agenda.endDate ? ` - ${new Date(agenda.endDate).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}` : ' - Selesai'} WITA
+                            <div className="mt-auto space-y-1.5 mb-4 text-xs text-muted-foreground">
+                              <div className="flex items-center">
+                                <Clock className="w-3.5 h-3.5 mr-1.5 text-primary shrink-0" />
+                                {new Date(agenda.date).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WITA
                               </div>
-                              <div className="flex items-start text-on-surface-variant text-xs md:text-sm">
-                                <MapPin className="w-4 h-4 mr-2 text-outline shrink-0 mt-0.5" />
+                              <div className="flex items-start">
+                                <MapPin className="w-3.5 h-3.5 mr-1.5 text-primary shrink-0 mt-0.5" />
                                 <span className="line-clamp-1">{agenda.location || "Lokasi belum ditentukan"}</span>
                               </div>
                             </div>
                             
-                            <Link href={`/agenda/${agenda.id}`} className="block w-full">
-                              <Button variant="outline" className="w-full h-10 rounded-md text-sm font-semibold border-outline-variant text-on-surface hover:bg-surface-container">
-                                Detail Agenda
-                              </Button>
-                            </Link>
+                            <Button variant="outline" className="w-full h-10 rounded-lg text-xs font-semibold border-border" asChild>
+                              <Link href={`/agenda/${agenda.id}`}>
+                                Rincian Agenda
+                              </Link>
+                            </Button>
                           </div>
                         ))}
                       </div>
@@ -271,30 +286,26 @@ export default function AgendaPage() {
                 )}
               </section>
 
-              {/* Documentation Section */}
               {galleries.length > 0 && (
-                <section className="pt-8 mb-12">
-                  <div className="flex items-center justify-between mb-6 gap-2">
-                    <div className="flex items-center gap-2">
-                      <CalendarIcon className="w-5 h-5 text-on-surface-variant shrink-0" />
-                      <h2 className="text-lg sm:text-xl font-bold text-on-surface leading-tight">Dokumentasi Kegiatan</h2>
-                    </div>
-                    <Link href="/galeri" className="font-bold text-xs hover:underline uppercase tracking-wide text-primary shrink-0">
-                      Lihat Semua
+                <section className="pt-6 border-t border-border/60">
+                  <div className="flex items-center justify-between mb-4">
+                    <h2 className="text-base sm:text-lg font-bold text-foreground">Dokumentasi Terkait</h2>
+                    <Link href="/galeri" className="text-xs font-semibold text-primary hover:underline">
+                      Lihat Semua Foto
                     </Link>
                   </div>
                   
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
-                    {galleries.slice(0, 3).map(doc => (
-                      <div key={doc.id} className="flex flex-col gap-2">
-                        <div className="relative aspect-video overflow-hidden bg-surface-variant rounded-lg">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+                    {galleries.slice(0, 3).map((doc) => (
+                      <div key={doc.id} className="flex flex-col gap-1.5">
+                        <div className="relative aspect-video overflow-hidden bg-muted rounded-lg border border-border">
                           <img 
                             src={doc.image} 
                             alt={doc.title} 
-                            className="absolute inset-0 w-full h-full object-cover transition-transform duration-500" 
+                            className="absolute inset-0 w-full h-full object-cover" 
                           />
                         </div>
-                        <p className="text-sm font-bold text-on-surface-variant text-left line-clamp-1">{doc.title}</p>
+                        <p className="text-xs font-semibold text-foreground line-clamp-1">{doc.title}</p>
                       </div>
                     ))}
                   </div>
@@ -303,47 +314,63 @@ export default function AgendaPage() {
 
             </div>
 
-            {/* RIGHT COLUMN (4 Cols) - SIDEBAR */}
             <div className="lg:col-span-4 flex flex-col gap-6">
               
-              {/* Calendar Widget */}
-              <div className="bg-surface-container-lowest rounded-xl border border-outline-variant p-6">
-                <div className="flex items-center justify-between mb-8">
-                  <h3 className="text-2xl font-bold text-on-surface">Kalender</h3>
-                  <div className="flex items-center gap-4">
-                    <button onClick={prevMonth} className="text-on-surface hover:text-primary"><ChevronLeft className="w-5 h-5" /></button>
-                    <span className="text-lg font-medium text-on-surface">{monthNames[month]} {year}</span>
-                    <button onClick={nextMonth} className="text-on-surface hover:text-primary"><ChevronRight className="w-5 h-5" /></button>
+              <div className="bg-card rounded-xl border border-border p-5 sm:p-6 shadow-sm">
+                <div className="flex items-center justify-between mb-6">
+                  <h3 className="text-lg font-bold text-foreground">Kalender</h3>
+                  <div className="flex items-center gap-2">
+                    <button 
+                      onClick={prevMonth} 
+                      className="w-8 h-8 rounded-md flex items-center justify-center text-foreground hover:bg-surface-container border border-border"
+                      aria-label="Bulan sebelumnya"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <span className="text-sm font-semibold text-foreground min-w-28 text-center">
+                      {monthNames[month]} {year}
+                    </span>
+                    <button 
+                      onClick={nextMonth} 
+                      className="w-8 h-8 rounded-md flex items-center justify-center text-foreground hover:bg-surface-container border border-border"
+                      aria-label="Bulan berikutnya"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
                   </div>
                 </div>
                 
                 <div 
-                  className="grid gap-1 text-center mb-4" 
+                  className="grid gap-1 text-center mb-2" 
                   style={{ gridTemplateColumns: 'repeat(7, minmax(0, 1fr))' }}
                 >
                   {['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'].map(day => (
-                    <div key={day} className="text-sm font-bold text-on-surface-variant py-2">{day}</div>
+                    <div key={day} className="text-xs font-bold text-muted-foreground py-1">{day}</div>
                   ))}
                 </div>
                 
                 <div 
-                  className="grid gap-y-2 gap-x-1 text-center"
+                  className="grid gap-1 text-center"
                   style={{ gridTemplateColumns: 'repeat(7, minmax(0, 1fr))' }}
                 >
                   {daysWithEvents.map((cal, i) => (
                     <div key={i} className="aspect-square w-full flex items-center justify-center">
                       {(cal.isPrev || cal.isNext) ? (
-                        <span className="text-xl text-on-surface-variant/40 font-medium">
+                        <span className="text-xs text-muted-foreground/35 font-medium">
                           {cal.day}
                         </span>
                       ) : (
                         <button 
                           onClick={() => setSelectedDate(cal.date)}
-                          className={`w-full h-full max-w-[3rem] max-h-[3rem] rounded-md flex flex-col items-center justify-center text-xl transition-colors cursor-pointer ${cal.isActive ? 'bg-primary text-white shadow-sm font-bold' : 'hover:bg-surface-container text-on-surface font-normal'} ${cal.isToday && !cal.isActive ? 'border border-primary text-primary' : ''}`}
+                          className={`w-full h-full rounded-md flex flex-col items-center justify-center text-xs transition-colors cursor-pointer ${
+                            cal.isActive 
+                              ? 'bg-primary text-white shadow-sm font-bold' 
+                              : 'hover:bg-surface-container text-foreground font-normal'
+                          } ${cal.isToday && !cal.isActive ? 'border border-primary text-primary font-semibold' : ''}`}
                         >
-                          <span className={`${cal.hasEvent ? '-mb-1' : ''}`}>{cal.day}</span>
+                          <span>{cal.day}</span>
                           {cal.hasEvent && (
-                            <div className={`w-1.5 h-1.5 rounded-full mt-1 ${cal.isActive ? 'bg-white' : 'bg-primary'}`}></div>
+                            <span className={`w-1 h-1 rounded-full mt-0.5 ${cal.isActive ? 'bg-white' : 'bg-primary'}`}></span>
                           )}
                         </button>
                       )}
@@ -351,45 +378,49 @@ export default function AgendaPage() {
                   ))}
                 </div>
                 
-                {/* Event Details below calendar */}
                 {selectedDate ? (
-                  <div className="mt-6 pt-4 border-t border-outline-variant/50">
-                    <p className="text-xs text-on-surface-variant font-medium mb-3 capitalize">
-                      {selectedDate.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' })}
+                  <div className="mt-5 pt-4 border-t border-border">
+                    <p className="text-xs text-muted-foreground font-semibold mb-2.5">
+                      {selectedDate.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
                     </p>
-                    <div className="space-y-3">
+                    <div className="space-y-2">
                       {agendas.filter(agenda => agenda.date && isSameDay(new Date(agenda.date), selectedDate)).length > 0 ? (
                         agendas.filter(agenda => agenda.date && isSameDay(new Date(agenda.date), selectedDate)).map(agenda => (
                           <Link href={`/agenda/${agenda.id}`} key={agenda.id} className="block pl-3 border-l-2 border-primary hover:bg-surface-container py-1.5 transition-colors rounded-r-md">
-                            <p className="text-sm font-bold text-on-surface leading-tight mb-1">{agenda.title}</p>
-                            <p className="text-xs text-on-surface-variant flex items-center">
+                            <p className="text-xs sm:text-sm font-bold text-foreground leading-tight mb-1">{agenda.title}</p>
+                            <p className="text-[11px] text-muted-foreground flex items-center">
                               <Clock className="w-3 h-3 mr-1" /> 
                               {new Date(agenda.date).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WITA
                             </p>
                           </Link>
                         ))
                       ) : (
-                        <p className="text-sm text-on-surface-variant">Tidak ada kegiatan terjadwal.</p>
+                        <p className="text-xs text-muted-foreground">Tidak ada kegiatan pada tanggal ini.</p>
                       )}
                     </div>
                   </div>
                 ) : (
-                  <div className="mt-6 pt-4 border-t border-outline-variant/50 flex items-center gap-3 text-sm text-on-surface font-bold">
-                    <div className="w-3 h-3 rounded-full bg-primary"></div>
-                    Ada kegiatan
+                  <div className="mt-5 pt-3 border-t border-border flex items-center gap-2 text-xs text-muted-foreground font-medium">
+                    <span className="w-2 h-2 rounded-full bg-primary inline-block"></span>
+                    <span>Tanggal dengan agenda kegiatan</span>
                   </div>
                 )}
               </div>
 
-              {/* Category Filter Widget */}
-              <div className="bg-surface-container-lowest rounded-xl border border-outline-variant p-6">
-                <h3 className="text-base font-bold text-on-surface mb-4">Kategori Kegiatan</h3>
+              <div className="bg-card rounded-xl border border-border p-5 sm:p-6 shadow-sm">
+                <h3 className="text-sm font-bold text-foreground mb-3 uppercase tracking-wider">
+                  Kategori Agenda
+                </h3>
                 <div className="flex flex-wrap gap-2">
                   {categories.map((cat: any) => (
                     <button 
                       key={cat}
                       onClick={() => setActiveCategory(cat)}
-                      className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all border ${activeCategory === cat ? 'border-primary text-primary bg-primary/5' : 'border-outline-variant text-muted-foreground hover:bg-surface-container'}`}
+                      className={`min-h-[40px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors border ${
+                        activeCategory === cat 
+                          ? 'border-primary text-white bg-primary' 
+                          : 'border-border text-foreground hover:bg-surface-container'
+                      }`}
                     >
                       {cat}
                     </button>
@@ -397,8 +428,6 @@ export default function AgendaPage() {
                 </div>
               </div>
 
-
-              
             </div>
           </div>
         </div>

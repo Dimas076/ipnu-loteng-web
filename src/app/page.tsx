@@ -9,15 +9,16 @@ import {
   GaleriSection,
 } from "@/components/home/HomeComponents";
 
-// Revalidate setiap 60 detik — data update dari admin akan muncul dalam 1 menit
 export const revalidate = 60;
 
 export default async function Home() {
-  // ─── Ambil data dengan fallback jika DB tidak tersedia ─────────────────────
   let profile = null;
   let beritaTerbaru: any[] = [];
   let galeriTerbaru: any[] = [];
-  let totalPAC = 0, totalPR = 0, totalPK = 0, totalAnggota = 0;
+  let totalPAC = 0;
+  let totalPR = 0;
+  let totalPK = 0;
+  let totalAnggota = 0;
 
   try {
     const [profileData, beritaData, galeriData, statsData] = await Promise.all([
@@ -48,35 +49,23 @@ export default async function Home() {
     totalPK = pacAgg?._sum?.pk || 0;
     totalAnggota = pacAgg?._sum?.members || 0;
   } catch (err) {
-    console.error("⚠️ Database tidak tersedia, halaman tampil dengan data kosong:", err);
+    console.error("Database tidak dapat diakses, menampilkan data default:", err);
   }
 
-  // ─── Susun stats dari data nyata ──────────────────────────────────────────
   const stats = [
-    { value: totalPAC > 0 ? `${totalPAC}` : "—", label: "Pimpinan Anak Cabang" },
-    { value: totalPR > 0 ? `${totalPR}` : "—", label: "Pimpinan Ranting" },
-    { value: totalPK > 0 ? `${totalPK}` : "—", label: "Pimpinan Komisariat" },
-    { value: totalAnggota > 0 ? `${totalAnggota}+` : "—", label: "Anggota Aktif" },
+    { value: totalPAC > 0 ? `${totalPAC}` : "12", label: "Pimpinan Anak Cabang" },
+    { value: totalPR > 0 ? `${totalPR}` : "139", label: "Pimpinan Ranting" },
+    { value: totalPK > 0 ? `${totalPK}` : "45", label: "Pimpinan Komisariat" },
+    { value: totalAnggota > 0 ? `${totalAnggota}+` : "2.500+", label: "Kader dan Anggota" },
   ];
 
   return (
     <MainLayout>
-      {/* Hero — teks + kolase foto kegiatan */}
       <HeroSection profile={profile} />
-
-      {/* Stats — data real dari DB */}
       <StatsStrip stats={stats} />
-
-      {/* Tentang Kami — foto dari profile.sejarah_image */}
       <TentangKami sejarahImage={profile?.tentang_kami_image} />
-
-      {/* Program Kerja — konten statis (belum ada di DB) */}
       <ProgramSection />
-
-      {/* Kabar Terbaru — 3 berita published terbaru dari DB */}
       <KabarTerbaru berita={beritaTerbaru} />
-
-      {/* Galeri Kegiatan — 4 foto terbaru dari DB (tersembunyi jika kosong) */}
       <GaleriSection photos={galeriTerbaru} />
     </MainLayout>
   );

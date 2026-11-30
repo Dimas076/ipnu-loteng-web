@@ -2,8 +2,6 @@ import { MainLayout } from "@/components/layouts/MainLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import prisma from "@/lib/prisma";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 
 export const metadata = {
   title: "Susunan Pengurus | IPNU Lombok Tengah",
@@ -19,19 +17,20 @@ export default async function PengurusPage() {
     {
       id: 1,
       title: "Bergerak Riang Gembira",
-      description: "Menjalankan roda organisasi dengan penuh semangat, keikhlasan, dan kegembiraan, guna menciptakan iklim pergerakan yang positif bagi seluruh kader."
+      description: "Menjalankan roda organisasi dengan penuh semangat, keikhlasan, dan kegembiraan guna menciptakan iklim pergerakan yang positif bagi seluruh kader."
     },
     {
       id: 2,
-      title: "Rekonsiliasi, Harmoni, Solid dan Loyal",
-      description: "Menyatukan seluruh elemen pelajar NU dalam harmoni kebersamaan, membangun kesolidan, serta memupuk loyalitas tanpa batas kepada organisasi."
+      title: "Rekonsiliasi, Harmoni, Solid, dan Loyal",
+      description: "Menyatukan seluruh elemen pelajar NU dalam harmoni kebersamaan, membangun kesolidan, serta memupuk loyalitas kepada organisasi."
     },
     {
       id: 3,
-      title: "Revitalisasi Organisasi Optimalisasi Kaderisasi",
-      description: "Menghidupkan kembali struktur kepengurusan hingga tingkat ranting dan mengoptimalkan sistem pengkaderan yang berkelanjutan dan terukur."
+      title: "Revitalisasi Organisasi dan Optimalisasi Kaderisasi",
+      description: "Menghidupkan struktur kepengurusan hingga tingkat ranting dan mengoptimalkan sistem pengkaderan yang berkelanjutan dan terukur."
     }
   ];
+
   const ketua = pengurusList.filter(p => p.tier === 1);
   const wakilKetua = pengurusList.filter(p => p.tier === 2);
   const sekBen = pengurusList.filter(p => p.tier === 3);
@@ -46,39 +45,44 @@ export default async function PengurusPage() {
 
   return (
     <MainLayout>
-      <div className="container mx-auto px-4 lg:px-8 py-16 md:py-24 max-w-7xl">
-        
-        {/* Header */}
-        <div className="text-center mb-16">
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">Susunan <span className="text-primary">Pengurus</span></h1>
-          <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            Jajaran Pimpinan Cabang Ikatan Pelajar Nahdlatul Ulama (IPNU) Kabupaten Lombok Tengah Masa Khidmat 2026-2028.
+      <div className="bg-background relative overflow-hidden py-10 sm:py-14 md:py-18 border-b border-border/60">
+        <div className="container mx-auto px-4 sm:px-6 relative z-10 flex flex-col items-center text-center max-w-3xl">
+          <span className="text-xs font-bold text-primary tracking-wider uppercase mb-2">
+            Pimpinan Cabang IPNU Lombok Tengah
+          </span>
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-foreground tracking-tight mb-3">
+            Susunan Pengurus Cabang
+          </h1>
+          <p className="text-sm sm:text-base text-muted-foreground max-w-xl leading-relaxed">
+            Jajaran Pimpinan Cabang Ikatan Pelajar Nahdlatul Ulama Kabupaten Lombok Tengah Masa Khidmat 2026-2028.
           </p>
         </div>
+      </div>
+
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 md:py-18 max-w-6xl space-y-12 sm:space-y-16">
         
-        <div className="max-w-5xl mx-auto space-y-16">
+        <div className="space-y-12 sm:space-y-14">
           
-          {/* Tier 1: Ketua */}
           {ketua.length > 0 && (
-            <div className="flex justify-center flex-wrap gap-8">
+            <div className="flex justify-center flex-wrap gap-6">
               {ketua.map(k => (
                 <div key={k.id} className="w-full max-w-xs">
-                  <Card className="text-center border-border/60 hover:border-primary/30 transition-all duration-300 group rounded-lg shadow-sm hover:shadow-md">
-                    <CardContent className="pt-8 pb-6 px-6">
+                  <Card className="text-center border-border shadow-sm hover:border-primary/40 transition-colors rounded-xl overflow-hidden">
+                    <CardContent className="pt-6 pb-6 px-6">
                       {k.foto ? (
-                        <div className="w-40 h-40 rounded-full mx-auto mb-5 overflow-hidden border-4 border-primary/10 group-hover:border-primary/30 transition-all duration-300">
+                        <div className="w-32 h-32 sm:w-36 sm:h-36 rounded-full mx-auto mb-4 overflow-hidden border-3 border-primary/20">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src={k.foto} alt={k.nama} className="w-full h-full object-cover" />
                         </div>
                       ) : (
-                        <div className="w-40 h-40 bg-primary/5 rounded-full mx-auto mb-5 border-4 border-primary/10 flex items-center justify-center group-hover:bg-primary/10 group-hover:border-primary/30 transition-all duration-300">
-                          <span className="text-4xl font-bold text-primary/80 group-hover:text-primary transition-colors tracking-widest">
+                        <div className="w-32 h-32 sm:w-36 sm:h-36 bg-primary/10 rounded-full mx-auto mb-4 border-3 border-primary/20 flex items-center justify-center">
+                          <span className="text-2xl sm:text-3xl font-black text-primary tracking-wider">
                             {k.nama.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase()}
                           </span>
                         </div>
                       )}
-                      <h3 className="font-bold text-xl text-foreground mb-2">{k.nama}</h3>
-                      <Badge className="bg-primary/10 hover:bg-primary/20 border-none font-semibold text-primary px-4 py-1">{k.jabatan}</Badge>
+                      <h3 className="font-bold text-lg sm:text-xl text-foreground mb-1">{k.nama}</h3>
+                      <Badge className="bg-primary text-white border-0 font-semibold px-3 py-1 text-xs">{k.jabatan}</Badge>
                     </CardContent>
                   </Card>
                 </div>
@@ -86,63 +90,63 @@ export default async function PengurusPage() {
             </div>
           )}
 
-          {/* Tier 2: Wakil Ketua */}
           {wakilKetua.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
               {wakilKetua.map(w => (
-                <Card key={w.id} className="text-center border-border/50 hover:border-primary/30 transition-all duration-300 group shadow-sm hover:shadow-md">
-                  <CardContent className="pt-8 pb-6 px-6">
+                <Card key={w.id} className="text-center border-border shadow-sm hover:border-primary/40 transition-colors rounded-xl overflow-hidden">
+                  <CardContent className="pt-6 pb-5 px-5">
                     {w.foto ? (
-                      <div className="w-32 h-32 rounded-full mx-auto mb-5 overflow-hidden border-4 border-primary/10 group-hover:border-primary/30 transition-all duration-300">
+                      <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full mx-auto mb-3.5 overflow-hidden border-2 border-primary/20">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={w.foto} alt={w.nama} className="w-full h-full object-cover" />
                       </div>
                     ) : (
-                      <div className="w-32 h-32 bg-primary/5 rounded-full mx-auto mb-5 border-4 border-primary/10 flex items-center justify-center group-hover:bg-primary/10 group-hover:border-primary/30 transition-all duration-300">
-                        <span className="text-3xl font-bold text-primary/80 group-hover:text-primary transition-colors tracking-widest">
+                      <div className="w-24 h-24 sm:w-28 sm:h-28 bg-primary/10 rounded-full mx-auto mb-3.5 border-2 border-primary/20 flex items-center justify-center">
+                        <span className="text-xl sm:text-2xl font-bold text-primary tracking-wider">
                           {w.nama.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase()}
                         </span>
                       </div>
                     )}
-                    <h3 className="font-bold text-lg text-foreground mb-1">{w.nama}</h3>
-                    <p className="text-sm font-semibold text-primary">{w.jabatan}</p>
+                    <h3 className="font-bold text-base text-foreground mb-1">{w.nama}</h3>
+                    <p className="text-xs sm:text-sm font-semibold text-primary">{w.jabatan}</p>
                   </CardContent>
                 </Card>
               ))}
             </div>
           )}
 
-          {/* Tier 3: Sekretaris & Bendahara dkk (Grouped by Divisi) */}
           {sekBen.length > 0 && (
-            <div className="space-y-12">
+            <div className="space-y-10 sm:space-y-12">
               {divisiKeys.map(divisi => (
-                <div key={divisi} className="space-y-6">
+                <div key={divisi} className="space-y-5">
                   {divisi !== "Pengurus Harian" && (
-                    <div className="text-center mb-8">
-                      <h3 className="text-2xl font-bold tracking-tight inline-block relative">
+                    <div className="text-center mb-6">
+                      <span className="text-xs font-bold text-primary tracking-wider uppercase block mb-1">Bidang Lembaga</span>
+                      <h3 className="text-xl sm:text-2xl font-bold text-foreground">
                         {divisi}
-                        <div className="absolute -bottom-2 left-1/4 right-1/4 h-1 bg-primary/20 rounded-full"></div>
                       </h3>
                     </div>
                   )}
-                  <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
                     {groupedSekBen[divisi].map(s => (
-                      <Card key={s.id} className="text-center border-border/40 hover:border-primary/30 transition-all duration-300 group shadow-sm">
-                        <CardContent className="pt-6 pb-5 px-4">
+                      <Card key={s.id} className="text-center border-border shadow-sm hover:border-primary/40 transition-colors rounded-xl overflow-hidden">
+                        <CardContent className="pt-5 pb-4 px-3 sm:px-4">
                           {s.foto ? (
-                            <div className="w-24 h-24 rounded-full mx-auto mb-4 overflow-hidden border-2 border-primary/10 group-hover:border-primary/30 transition-all duration-300">
+                            <div className="w-18 h-18 sm:w-20 sm:h-20 rounded-full mx-auto mb-3 overflow-hidden border-2 border-primary/15">
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img src={s.foto} alt={s.nama} className="w-full h-full object-cover" />
                             </div>
                           ) : (
-                            <div className="w-24 h-24 bg-primary/5 rounded-full mx-auto mb-4 border-2 border-primary/10 flex items-center justify-center group-hover:bg-primary/10 group-hover:border-primary/30 transition-all duration-300">
-                              <span className="text-2xl font-bold text-primary/80 group-hover:text-primary transition-colors tracking-widest">
+                            <div className="w-18 h-18 sm:w-20 sm:h-20 bg-primary/10 rounded-full mx-auto mb-3 border-2 border-primary/15 flex items-center justify-center">
+                              <span className="text-lg font-bold text-primary">
                                 {s.nama.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase()}
                               </span>
                             </div>
                           )}
-                          <h3 className="font-bold text-base text-foreground mb-1 line-clamp-2 min-h-[40px] flex items-center justify-center">{s.nama}</h3>
-                          <p className="text-xs font-medium text-muted-foreground">{s.jabatan}</p>
+                          <h4 className="font-bold text-xs sm:text-sm text-foreground mb-1 line-clamp-2 min-h-[36px] flex items-center justify-center">
+                            {s.nama}
+                          </h4>
+                          <p className="text-[11px] font-medium text-primary line-clamp-1">{s.jabatan}</p>
                         </CardContent>
                       </Card>
                     ))}
@@ -153,66 +157,66 @@ export default async function PengurusPage() {
           )}
 
           {pengurusList.length === 0 && (
-            <div className="text-center py-12 text-muted-foreground">
-              Belum ada data pengurus yang ditambahkan.
+            <div className="text-center py-12 text-muted-foreground text-sm">
+              Belum ada data pengurus yang dipublikasikan.
             </div>
           )}
 
         </div>
 
-        {/* Visi Misi */}
-        <section className="mt-24 pt-16 border-t border-border">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground mb-4">Visi & <span className="font-semibold text-primary">Misi</span></h2>
-            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-              Tujuan dan langkah-langkah strategis Ikatan Pelajar Nahdlatul Ulama dalam mewujudkan generasi penerus yang berkualitas.
-            </p>
+        <section className="pt-10 sm:pt-14 border-t border-border">
+          <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
+            <span className="text-xs font-bold text-primary tracking-wider uppercase block mb-1">
+              Landasan Organisasi
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
+              Visi dan Misi IPNU
+            </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-            <div className="bg-white rounded-xl p-8 border border-border shadow-sm hover:shadow-md transition-shadow">
-              <h3 className="text-2xl font-bold mb-4 text-foreground">Visi</h3>
-              <p className="text-muted-foreground leading-relaxed">
-                Terbentuknya pelajar bangsa yang bertaqwa kepada Allah SWT, berilmu, berakhlak mulia dan berwawasan kebangsaan serta bertanggungjawab atas tegak dan terlaksananya syari&apos;at Islam menurut faham Ahlussunnah wal Jama&apos;ah.
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+            <div className="bg-card rounded-xl p-6 sm:p-8 border border-border shadow-sm">
+              <span className="text-xs font-bold text-primary uppercase tracking-wider block mb-2">Visi Organisasi</span>
+              <h3 className="text-lg sm:text-xl font-bold mb-3 text-foreground">Terbentuknya Pelajar Bertakwa dan Berakhlak</h3>
+              <p className="text-muted-foreground text-sm leading-relaxed">
+                Terbentuknya pelajar bangsa yang bertaqwa kepada Allah SWT, berilmu, berakhlak mulia, dan berwawasan kebangsaan serta bertanggung jawab atas tegak dan terlaksananya syariat Islam menurut faham Ahlussunnah wal Jama&apos;ah.
               </p>
             </div>
 
-            <div className="bg-white rounded-xl p-8 border border-border shadow-sm hover:shadow-md transition-shadow">
-              <h3 className="text-2xl font-bold mb-4 text-foreground">Misi</h3>
-              <ul className="text-muted-foreground leading-relaxed space-y-3 list-disc pl-5">
-                <li>Menghimpun dan membina pelajar Nahdlatul Ulama dalam satu wadah organisasi.</li>
-                <li>Mempersiapkan kader-kader intelektual sebagai penerus perjuangan bangsa.</li>
-                <li>Mengusahakan tercapainya tujuan organisasi dengan menyusun landasan program perjuangan sesuai dengan perkembangan masyarakat.</li>
+            <div className="bg-card rounded-xl p-6 sm:p-8 border border-border shadow-sm">
+              <span className="text-xs font-bold text-primary uppercase tracking-wider block mb-2">Misi Organisasi</span>
+              <h3 className="text-lg sm:text-xl font-bold mb-3 text-foreground">Tiga Langkah Strategis</h3>
+              <ul className="text-muted-foreground text-sm leading-relaxed space-y-2.5 list-disc pl-5">
+                <li>Menghimpun dan membina pelajar Nahdlatul Ulama dalam satu wadah organisasi yang solid.</li>
+                <li>Mempersiapkan kader-kader intelektual sebagai penerus perjuangan umat dan bangsa.</li>
+                <li>Mengembangkan program kerja yang relevan dengan kebutuhan pelajar dan perkembangan zaman.</li>
               </ul>
             </div>
           </div>
         </section>
 
-        {/* Arah Gerak */}
-        <section className="mt-24 pt-16 border-t border-border">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground mb-4">Arah Gerak <span className="font-semibold">Organisasi</span></h2>
-            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-              Tiga pilar utama yang menjadi landasan pergerakan Pimpinan Cabang IPNU Kabupaten Lombok Tengah Masa Khidmat 2026-2028.
-            </p>
+        <section className="pt-10 sm:pt-14 border-t border-border">
+          <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
+            <span className="text-xs font-bold text-primary tracking-wider uppercase block mb-1">
+              Arah Gerak Organisasi
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
+              Tiga Pilar Khidmat 2026-2028
+            </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-0 border border-border rounded-lg overflow-hidden">
-            {pilars.length > 0 ? (
-              pilars.map((pilar, index) => (
-                <div key={pilar.id} className={`bg-white rounded-lg p-8 ${index !== pilars.length - 1 ? 'border-b md:border-b-0 md:border-r' : 'border-none'} border-border hover:bg-muted/30 transition-all duration-300 text-center group`}>
-                  <div className="w-16 h-16 bg-primary/10 rounded-lg flex items-center justify-center mx-auto mb-6 transition-transform duration-300 text-on-primary">
-                    <span className="text-2xl font-bold">{index + 1}</span>
-                  </div>
-                  <h3 className="text-xl font-bold mb-3 text-foreground">{pilar.title}</h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed">
-                    {pilar.description}
-                  </p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+            {pilars.map((pilar, index) => (
+              <div key={pilar.id} className="bg-card rounded-xl p-6 border border-border shadow-sm text-center">
+                <div className="w-12 h-12 bg-primary/10 text-primary rounded-xl flex items-center justify-center mx-auto mb-4 font-black text-lg">
+                  {index + 1}
                 </div>
-              ))
-            ) : (
-              <div className="col-span-3 text-center py-12 text-muted-foreground">Belum ada pilar arah gerak.</div>
-            )}
+                <h3 className="text-base font-bold mb-2 text-foreground">{pilar.title}</h3>
+                <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed">
+                  {pilar.description}
+                </p>
+              </div>
+            ))}
           </div>
         </section>
 

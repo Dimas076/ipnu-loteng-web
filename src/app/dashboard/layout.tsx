@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { Sidebar } from "@/components/layouts/dashboard/Sidebar";
 import { Topbar } from "@/components/layouts/dashboard/Topbar";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function DashboardLayout({
   children,
@@ -23,8 +24,32 @@ export default function DashboardLayout({
 
   if (loading || !user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-muted/30">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+      <div className="flex h-screen bg-slate-50 overflow-hidden">
+        <div className="w-64 bg-card border-r border-border p-6 hidden md:flex flex-col space-y-6 shrink-0">
+          <div className="flex items-center gap-3">
+            <Skeleton className="w-10 h-10 rounded-lg" />
+            <Skeleton className="h-5 w-28" />
+          </div>
+          <div className="space-y-3 pt-4 flex-1">
+            {[...Array(6)].map((_, i) => (
+              <Skeleton key={i} className="h-10 w-full rounded-lg" />
+            ))}
+          </div>
+        </div>
+        <div className="flex-1 flex flex-col overflow-hidden">
+          <div className="h-16 border-b border-border bg-card px-6 flex items-center justify-between">
+            <Skeleton className="h-6 w-32" />
+            <Skeleton className="h-9 w-9 rounded-full" />
+          </div>
+          <div className="p-6 md:p-10 space-y-6 overflow-y-auto">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {[...Array(4)].map((_, i) => (
+                <Skeleton key={i} className="h-28 rounded-xl" />
+              ))}
+            </div>
+            <Skeleton className="h-80 w-full rounded-xl" />
+          </div>
+        </div>
       </div>
     );
   }

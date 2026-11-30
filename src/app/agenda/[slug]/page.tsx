@@ -9,6 +9,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { MainLayout } from "@/components/layouts/MainLayout";
 import { Calendar, MapPin, ArrowLeft, CheckCircle2, ChevronRight, Info, CalendarClock, Clock, ExternalLink, Ticket } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const MapViewer = dynamic(() => import("@/components/MapViewer"), { ssr: false });
 
@@ -38,8 +39,29 @@ export default function AgendaDetailPage() {
   if (loading) {
     return (
       <MainLayout>
-        <div className="min-h-[60vh] flex items-center justify-center">
-          <span className="animate-spin border-4 border-primary/20 border-t-primary rounded-full h-12 w-12"></span>
+        <div className="container mx-auto px-4 py-8 md:py-12 max-w-6xl">
+          <div className="space-y-6">
+            <Skeleton className="h-6 w-32" />
+            <Skeleton className="h-10 w-3/4 max-w-xl" />
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+              <div className="lg:col-span-8 space-y-6">
+                <Skeleton className="w-full aspect-[16/9] rounded-xl" />
+                <div className="space-y-3">
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-5/6" />
+                  <Skeleton className="h-4 w-4/6" />
+                </div>
+              </div>
+              <div className="lg:col-span-4 space-y-4">
+                <div className="p-6 bg-card rounded-xl border border-border/70 space-y-4">
+                  <Skeleton className="h-6 w-36" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-11 w-full rounded-lg" />
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </MainLayout>
     );

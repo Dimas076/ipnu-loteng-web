@@ -4,6 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useState, useEffect, useCallback } from "react";
 import { FileText, Calendar, Image as ImageIcon, TrendingUp, ArrowRight, Clock, Loader2 } from "lucide-react";
 import Link from "next/link";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface DashboardStats {
   totalBerita: number;
@@ -129,11 +130,14 @@ export default function DashboardPage() {
                 <div className="w-10 h-10 rounded-lg flex items-center justify-center bg-muted border border-border text-muted-foreground group-hover:text-primary transition-colors duration-300">
                   <Icon className="h-5 w-5" />
                 </div>
-                {loadingStats && <Loader2 className="w-4 h-4 text-muted-foreground animate-spin mt-1" />}
               </div>
               <div className="relative z-10">
                 <h3 className="text-muted-foreground font-medium text-xs mb-1">{stat.title}</h3>
-                <div className="text-2xl font-bold text-foreground">{stat.value}</div>
+                {loadingStats ? (
+                  <Skeleton className="h-8 w-16 mt-1" />
+                ) : (
+                  <div className="text-2xl font-bold text-foreground">{stat.value}</div>
+                )}
               </div>
             </Link>
           );
@@ -157,8 +161,16 @@ export default function DashboardPage() {
 
           <div className="space-y-3 flex-1">
             {loadingStats && (
-              <div className="flex justify-center py-8">
-                <Loader2 className="w-6 h-6 text-primary animate-spin" />
+              <div className="space-y-3 py-2">
+                {[...Array(3)].map((_, i) => (
+                  <div key={i} className="flex items-center gap-3 p-3 rounded-lg border border-border bg-card">
+                    <Skeleton className="w-9 h-9 rounded-lg shrink-0" />
+                    <div className="space-y-2 flex-1">
+                      <Skeleton className="h-4 w-3/4" />
+                      <Skeleton className="h-3 w-1/3" />
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
             {!loadingStats && recentItems.length === 0 && (

@@ -42,8 +42,8 @@ export function Navbar() {
             </div>
           )}
           <div className="flex flex-col">
-            <span className="text-base font-bold text-foreground leading-tight">IPNU LOTENG</span>
-            <span className="text-[10px] font-semibold text-muted-foreground leading-tight tracking-wide">Bergerak Riang Gembira</span>
+            <span className="text-base font-extrabold text-foreground leading-tight tracking-tight">IPNU LOMBOK TENGAH</span>
+            <span className="text-[10px] font-semibold text-primary leading-tight tracking-wider uppercase">Belajar • Berjuang • Bertaqwa</span>
           </div>
         </Link>
 
@@ -136,7 +136,10 @@ export function Navbar() {
                 IP
               </div>
             )}
-            <span className="font-bold text-foreground text-base">IPNU Loteng</span>
+            <div className="flex flex-col">
+              <span className="font-extrabold text-foreground text-sm leading-tight">IPNU LOMBOK TENGAH</span>
+              <span className="text-[10px] font-semibold text-primary leading-tight">Belajar • Berjuang • Bertaqwa</span>
+            </div>
           </div>
           <Button
             variant="ghost"

@@ -116,7 +116,7 @@ export default async function BeritaDetailPage({ params }: { params: Promise<{ s
 
       {/* SIDEBAR (Kanan) */}
       <div className="lg:col-span-4">
-        <div className="sticky top-28 space-y-10">
+        <div className="space-y-10">
           
           {/* Widget 1: Berita Populer/Terbaru */}
           <div className="bg-slate-50 rounded-lg p-6 border border-border">

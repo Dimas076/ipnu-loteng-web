@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import axios from "@/lib/axios";
 import { Button } from "@/components/ui/button";
 import { Plus, Edit, Trash2, Users, Calendar, Clock, MapPin, X } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/contexts/AuthContext";
 
 const MapPicker = dynamic(() => import("@/components/MapPicker"), { ssr: false });
@@ -32,8 +33,13 @@ export default function AdminAgendaPage() {
     image: "",
     rundown: [] as {time: string, title: string}[],
     sertifikat_form_fields: [] as { id: string, question: string, type: 'text' | 'textarea' | 'select', options: string[] }[],
+    sertifikat_logos: [] as string[],
+    sertifikat_ketua_panitia: "",
+    sertifikat_sekretaris: "",
+    sertifikat_ketua_pc: "",
   });
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [selectedLogos, setSelectedLogos] = useState<(File | null)[]>([]);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [editId, setEditId] = useState<number | null>(null);
 
@@ -55,6 +61,7 @@ export default function AdminAgendaPage() {
 
   const handleOpenModal = (agenda: any = null) => {
     setSelectedFile(null); // Reset file selection
+    setSelectedLogos([]);
     if (agenda) {
       setEditId(agenda.id);
       setFormData({
@@ -72,6 +79,10 @@ export default function AdminAgendaPage() {
         image: agenda.image || "",
         rundown: Array.isArray(agenda.rundown) ? agenda.rundown : [],
         sertifikat_form_fields: Array.isArray(agenda.sertifikat_form_fields) ? agenda.sertifikat_form_fields : [],
+        sertifikat_logos: Array.isArray(agenda.sertifikat_logos) ? agenda.sertifikat_logos : [],
+        sertifikat_ketua_panitia: agenda.sertifikat_ketua_panitia || "",
+        sertifikat_sekretaris: agenda.sertifikat_sekretaris || "",
+        sertifikat_ketua_pc: agenda.sertifikat_ketua_pc || "",
       });
     } else {
       setEditId(null);
@@ -90,6 +101,10 @@ export default function AdminAgendaPage() {
         image: "",
         rundown: [],
         sertifikat_form_fields: [],
+        sertifikat_logos: [],
+        sertifikat_ketua_panitia: "",
+        sertifikat_sekretaris: "",
+        sertifikat_ketua_pc: "",
       });
     }
     setIsModalOpen(true);
@@ -144,6 +159,7 @@ export default function AdminAgendaPage() {
     setUploadingImage(true);
     try {
       let imageUrl = formData.image;
+      let logosUrls = [...formData.sertifikat_logos];
       
       // Handle file upload if a file was selected
       if (selectedFile) {
@@ -161,7 +177,19 @@ export default function AdminAgendaPage() {
         }
       }
 
-      const dataToSubmit = { ...formData, image: imageUrl };
+      // Handle logos upload
+      for (let i = 0; i < selectedLogos.length; i++) {
+        if (selectedLogos[i]) {
+          const fileFormData = new FormData();
+          fileFormData.append("file", selectedLogos[i] as File);
+          const uploadRes = await axios.post("/api/upload", fileFormData, { headers: { "Content-Type": "multipart/form-data" } });
+          if (uploadRes.data.success) {
+            logosUrls[i] = uploadRes.data.url;
+          }
+        }
+      }
+
+      const dataToSubmit = { ...formData, image: imageUrl, sertifikat_logos: logosUrls };
 
       if (editId) {
         await axios.put(`/api/agenda/${editId}`, dataToSubmit);
@@ -231,14 +259,21 @@ export default function AdminAgendaPage() {
             </thead>
             <tbody className="divide-y divide-border">
                 {loading ? (
-                  <tr>
-                    <td colSpan={6} className="px-6 py-12 text-center">
-                      <div className="flex flex-col items-center justify-center space-y-3">
-                        <div className="animate-spin rounded-full h-8 w-8 border-2 border-primary border-t-transparent"></div>
-                        <p className="text-muted-foreground font-medium">Memuat data agenda...</p>
-                      </div>
-                    </td>
-                  </tr>
+                  [...Array(5)].map((_, i) => (
+                    <tr key={i}>
+                      <td className="px-6 py-4">
+                        <div className="space-y-2">
+                          <Skeleton className="h-5 w-48" />
+                          <Skeleton className="h-4 w-32" />
+                        </div>
+                      </td>
+                      <td className="px-6 py-4"><Skeleton className="h-6 w-20 rounded-full" /></td>
+                      <td className="px-6 py-4"><Skeleton className="h-4 w-28" /></td>
+                      <td className="px-6 py-4"><Skeleton className="h-4 w-24" /></td>
+                      <td className="px-6 py-4 text-center"><Skeleton className="h-4 w-12 mx-auto" /></td>
+                      <td className="px-6 py-4 text-center"><Skeleton className="h-8 w-16 mx-auto rounded-lg" /></td>
+                    </tr>
+                  ))
                 ) : agendas.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-6 py-16 text-center">
@@ -344,6 +379,29 @@ export default function AdminAgendaPage() {
             
             <div className="p-6 overflow-y-auto">
               <form id="agendaForm" onSubmit={handleSubmit} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-bold text-foreground mb-1">Poster Kegiatan (Opsional)</label>
+                  {formData.image && !selectedFile && (
+                    <div className="mb-2">
+                      <img src={formData.image} alt="Poster" className="w-full max-w-xs h-auto rounded-lg border border-border" />
+                    </div>
+                  )}
+                  {selectedFile && (
+                    <div className="mb-2 text-sm text-primary font-medium">File terpilih: {selectedFile.name}</div>
+                  )}
+                  <input 
+                    type="file" 
+                    accept="image/*"
+                    onChange={(e) => {
+                      if (e.target.files && e.target.files[0]) {
+                        setSelectedFile(e.target.files[0]);
+                      }
+                    }} 
+                    className="w-full p-2 border border-border rounded-lg bg-muted focus:ring-1 focus:ring-primary focus:border-primary focus:outline-none transition-all" 
+                  />
+                  <p className="text-xs text-muted-foreground mt-1 font-medium">Biarkan kosong jika tidak ingin mengubah poster.</p>
+                </div>
+
                 <div>
                   <label className="block text-sm font-bold text-foreground mb-1">Judul Acara</label>
                   <input type="text" required className="w-full p-2 border border-border rounded-lg focus:ring-1 focus:ring-primary focus:border-primary focus:outline-none transition-all" value={formData.title} onChange={(e) => setFormData({...formData, title: e.target.value})} />
@@ -509,7 +567,7 @@ export default function AdminAgendaPage() {
                                 type="text" 
                                 placeholder="Sangat Baik, Baik, Cukup, Kurang" 
                                 className="w-full p-2 border border-border rounded-md focus:ring-1 focus:ring-primary focus:outline-none text-sm bg-muted/30" 
-                                value={(field.options || []).join(', ')} 
+                                value={Array.isArray(field.options) ? field.options.join(', ') : (typeof field.options === 'string' ? field.options : '')} 
                                 onChange={(e) => handleUpdateFormOptions(index, e.target.value)} 
                                 required
                               />
@@ -521,27 +579,107 @@ export default function AdminAgendaPage() {
                   )}
                 </div>
                 
-                <div>
-                  <label className="block text-sm font-bold text-foreground mb-1">Poster Kegiatan (Opsional)</label>
-                  {formData.image && !selectedFile && (
-                    <div className="mb-2">
-                      <img src={formData.image} alt="Poster" className="w-full max-w-xs h-auto rounded-lg border border-border" />
+
+                <div className="border border-border p-4 rounded-lg bg-[#f0f4f8] space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <label className="block text-sm font-bold text-primary">Pengaturan Sertifikat (Opsional)</label>
+                      <p className="text-xs text-muted-foreground mt-0.5">Atur logo dan nama panitia/pengurus untuk sertifikat kegiatan ini.</p>
                     </div>
-                  )}
-                  {selectedFile && (
-                    <div className="mb-2 text-sm text-primary font-medium">File terpilih: {selectedFile.name}</div>
-                  )}
-                  <input 
-                    type="file" 
-                    accept="image/*"
-                    onChange={(e) => {
-                      if (e.target.files && e.target.files[0]) {
-                        setSelectedFile(e.target.files[0]);
-                      }
-                    }} 
-                    className="w-full p-2 border border-border rounded-lg bg-muted focus:ring-1 focus:ring-primary focus:border-primary focus:outline-none transition-all" 
-                  />
-                  <p className="text-xs text-muted-foreground mt-1 font-medium">Biarkan kosong jika tidak ingin mengubah poster.</p>
+                  </div>
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <label className="block text-xs font-semibold text-muted-foreground mb-1">Daftar Logo (Ditampilkan berjejer di atas sertifikat)</label>
+                      
+                      {/* Render existing logos combined with new selected files */}
+                      <div className="flex flex-wrap gap-4 mb-2">
+                        {formData.sertifikat_logos.map((logo, idx) => (
+                          <div key={`logo-existing-${idx}`} className="relative group">
+                            <div className="h-16 w-16 bg-white border border-border rounded p-1 flex items-center justify-center">
+                              {selectedLogos[idx] ? (
+                                <img src={URL.createObjectURL(selectedLogos[idx] as File)} alt={`Logo ${idx+1}`} className="h-full w-full object-contain" />
+                              ) : (
+                                <img src={logo} alt={`Logo ${idx+1}`} className="h-full w-full object-contain" />
+                              )}
+                            </div>
+                            <button 
+                              type="button" 
+                              onClick={() => {
+                                const newLogos = [...formData.sertifikat_logos];
+                                newLogos.splice(idx, 1);
+                                setFormData({...formData, sertifikat_logos: newLogos});
+                                
+                                const newSelected = [...selectedLogos];
+                                newSelected.splice(idx, 1);
+                                setSelectedLogos(newSelected);
+                              }}
+                              className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity shadow-sm"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <input 
+                          type="file" 
+                          accept="image/*"
+                          id="newLogoInput"
+                          className="hidden"
+                          onChange={(e) => { 
+                            if (e.target.files && e.target.files[0]) {
+                              setSelectedLogos([...selectedLogos, e.target.files[0]]);
+                              // Add a temporary string to formData so the loop matches lengths
+                              setFormData({...formData, sertifikat_logos: [...formData.sertifikat_logos, '']});
+                            } 
+                          }} 
+                        />
+                        <Button 
+                          type="button" 
+                          variant="outline" 
+                          size="sm"
+                          onClick={() => document.getElementById('newLogoInput')?.click()}
+                          className="text-xs border-dashed"
+                        >
+                          <Plus className="w-4 h-4 mr-1" /> Tambah Logo Baru
+                        </Button>
+                      </div>
+                    </div>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                      <div>
+                        <label className="block text-xs font-semibold text-muted-foreground mb-1">Ketua Panitia</label>
+                        <input 
+                          type="text" 
+                          placeholder="Nama Lengkap" 
+                          className="w-full p-2 border border-border rounded-md focus:ring-1 focus:ring-primary focus:outline-none text-sm" 
+                          value={formData.sertifikat_ketua_panitia} 
+                          onChange={(e) => setFormData({...formData, sertifikat_ketua_panitia: e.target.value})} 
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-muted-foreground mb-1">Sekretaris Panitia</label>
+                        <input 
+                          type="text" 
+                          placeholder="Nama Lengkap" 
+                          className="w-full p-2 border border-border rounded-md focus:ring-1 focus:ring-primary focus:outline-none text-sm" 
+                          value={formData.sertifikat_sekretaris} 
+                          onChange={(e) => setFormData({...formData, sertifikat_sekretaris: e.target.value})} 
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-muted-foreground mb-1">Ketua PC IPNU/IPPNU</label>
+                        <input 
+                          type="text" 
+                          placeholder="Nama Lengkap" 
+                          className="w-full p-2 border border-border rounded-md focus:ring-1 focus:ring-primary focus:outline-none text-sm" 
+                          value={formData.sertifikat_ketua_pc} 
+                          onChange={(e) => setFormData({...formData, sertifikat_ketua_pc: e.target.value})} 
+                        />
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
                 {editId && (

@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Plus, Trash2, Edit, Image as ImageIcon, CheckCircle2, Loader2 } from "lucide-react";
 import axios from "@/lib/axios";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface GaleriPhoto {
   id: number;
@@ -258,8 +259,12 @@ export default function GaleriPage() {
 
       {/* Loading State */}
       {loading && (
-        <div className="flex justify-center items-center py-20">
-          <Loader2 className="w-8 h-8 text-primary animate-spin" />
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          {[...Array(8)].map((_, i) => (
+            <div key={i} className="aspect-[4/3] rounded-xl overflow-hidden bg-card border border-border">
+              <Skeleton className="w-full h-full rounded-xl" />
+            </div>
+          ))}
         </div>
       )}
 
