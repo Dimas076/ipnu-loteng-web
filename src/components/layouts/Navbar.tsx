@@ -33,14 +33,11 @@ export function Navbar() {
       <div className="container mx-auto px-4 md:px-6 flex items-center justify-between h-16">
         {/* Brand */}
         <Link href="/" className="flex items-center space-x-3 shrink-0">
-          {logoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={logoUrl} alt="Logo IPNU" className="h-9 w-9 object-contain shrink-0" />
-          ) : (
-            <div className="h-9 w-9 rounded-lg bg-primary flex items-center justify-center text-white font-bold text-sm shrink-0">
-              IP
-            </div>
-          )}
+          <img 
+            src={logoUrl || "/logo-ipnu.png"} 
+            alt="Logo IPNU" 
+            className="h-9 w-9 object-contain shrink-0" 
+          />
           <div className="flex flex-col">
             <span className="text-base font-extrabold text-foreground leading-tight tracking-tight">IPNU LOMBOK TENGAH</span>
             <span className="text-[10px] font-semibold text-primary leading-tight tracking-wider uppercase">Belajar • Berjuang • Bertaqwa</span>
@@ -128,14 +125,11 @@ export function Navbar() {
         {/* Drawer Header */}
         <div className="h-16 flex items-center justify-between px-4 border-b border-border bg-white shrink-0">
           <div className="flex items-center gap-3">
-            {logoUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={logoUrl} alt="Logo IPNU" className="h-8 w-8 object-contain" />
-            ) : (
-              <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center text-white font-bold text-sm">
-                IP
-              </div>
-            )}
+            <img 
+              src={logoUrl || "/logo-ipnu.png"} 
+              alt="Logo IPNU" 
+              className="h-8 w-8 object-contain shrink-0" 
+            />
             <div className="flex flex-col">
               <span className="font-extrabold text-foreground text-sm leading-tight">IPNU LOMBOK TENGAH</span>
               <span className="text-[10px] font-semibold text-primary leading-tight">Belajar • Berjuang • Bertaqwa</span>

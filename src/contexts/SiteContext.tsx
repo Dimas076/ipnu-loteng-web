@@ -7,7 +7,7 @@ interface SiteContextType {
   setLogoUrl: (url: string | null) => void;
 }
 
-const DEFAULT_LOGO = null;
+const DEFAULT_LOGO = "/logo-ipnu.png";
 
 const SiteContext = createContext<SiteContextType>({
   logoUrl: DEFAULT_LOGO,
