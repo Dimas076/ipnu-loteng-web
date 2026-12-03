@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import axios from "@/lib/axios";
+import { uploadImageFile } from "@/lib/upload-image";
 import { Button } from "@/components/ui/button";
 import { 
   Building, 
@@ -65,14 +66,7 @@ export default function ProfilOrganisasiPage() {
     try {
       let finalSejarahUrl = sejarahImageUrl;
       if (sejarahImage) {
-        const formData = new FormData();
-        formData.append("file", sejarahImage);
-        const res = await axios.post("/api/upload", formData, {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        });
-        finalSejarahUrl = res.data.url;
+        finalSejarahUrl = await uploadImageFile(sejarahImage);
         setSejarahImageUrl(finalSejarahUrl);
         setSejarahImage(null);
       }

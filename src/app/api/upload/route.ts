@@ -14,6 +14,50 @@ function getSupabaseClient() {
   return createClient(supabaseUrl, supabaseKey as string);
 }
 
+async function optimizeImageBufferIfNeeded(
+  buffer: Buffer,
+  contentType: string,
+  originalFilename: string
+): Promise<{ buffer: Buffer; contentType: string; filename: string }> {
+  const isCompressible =
+    contentType.startsWith('image/') &&
+    contentType !== 'image/svg+xml' &&
+    contentType !== 'image/gif';
+
+  if (!isCompressible || buffer.length <= 280 * 1024) {
+    return { buffer, contentType, filename: originalFilename };
+  }
+
+  try {
+    const sharp = (await import('sharp')).default;
+    const pipeline = sharp(buffer).rotate().resize({
+      width: 1440,
+      height: 1440,
+      fit: 'inside',
+      withoutEnlargement: true,
+    });
+
+    const isPng = contentType === 'image/png';
+    const optimizedBuffer = isPng
+      ? await pipeline.png({ compressionLevel: 9, palette: true }).toBuffer()
+      : await pipeline.jpeg({ quality: 80, mozjpeg: true }).toBuffer();
+
+    if (optimizedBuffer.length < buffer.length) {
+      const nextExt = isPng ? '.png' : '.jpg';
+      const base = originalFilename.replace(/\.[^.]+$/, '') || 'image';
+      return {
+        buffer: optimizedBuffer,
+        contentType: isPng ? 'image/png' : 'image/jpeg',
+        filename: `${base}${nextExt}`,
+      };
+    }
+  } catch {
+    // Fall back to original buffer if sharp is unavailable at runtime
+  }
+
+  return { buffer, contentType, filename: originalFilename };
+}
+
 export async function POST(request: Request) {
   try {
     const formData = await request.formData();
@@ -27,21 +71,25 @@ export async function POST(request: Request) {
     }
 
     const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
+    const rawBuffer = Buffer.from(bytes);
 
     // Create unique filename
     const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-    const originalName = file.name.replace(/[^a-zA-Z0-9.-]/g, '');
-    const filename = `${uniqueSuffix}-${originalName}`;
-    
+    const originalName = file.name.replace(/[^a-zA-Z0-9.-]/g, '') || 'upload';
+    const optimized = await optimizeImageBufferIfNeeded(
+      rawBuffer,
+      file.type || 'application/octet-stream',
+      `${uniqueSuffix}-${originalName}`
+    );
+
     const supabase = getSupabaseClient();
     
     // Upload file to Supabase Storage
-    const { data, error } = await supabase
+    const { error } = await supabase
       .storage
       .from('uploads')
-      .upload(filename, buffer, {
-        contentType: file.type,
+      .upload(optimized.filename, optimized.buffer, {
+        contentType: optimized.contentType,
         upsert: false
       });
 
@@ -57,7 +105,7 @@ export async function POST(request: Request) {
     const { data: { publicUrl } } = supabase
       .storage
       .from('uploads')
-      .getPublicUrl(filename);
+      .getPublicUrl(optimized.filename);
 
     return NextResponse.json({ 
       success: true, 

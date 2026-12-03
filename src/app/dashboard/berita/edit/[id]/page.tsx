@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 import axios from "@/lib/axios";
+import { uploadImageFile } from "@/lib/upload-image";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Save, Image as ImageIcon, Layout, CheckCircle2, Edit, Trash2 } from "lucide-react";
 import RichTextEditor from "@/components/ui/RichTextEditor";
@@ -63,18 +64,7 @@ export default function EditBeritaPage() {
       let imageUrl = formData.image;
       
       if (selectedFile) {
-        const fileFormData = new FormData();
-        fileFormData.append("file", selectedFile);
-        
-        const uploadRes = await axios.post("/api/upload", fileFormData, {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        });
-        
-        if (uploadRes.data.success) {
-          imageUrl = uploadRes.data.url;
-        }
+        imageUrl = await uploadImageFile(selectedFile);
       }
 
       const dataToSubmit = { ...formData, image: imageUrl };

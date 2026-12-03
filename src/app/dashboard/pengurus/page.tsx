@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import axios from "@/lib/axios";
+import { uploadImageFile } from "@/lib/upload-image";
 import { Button } from "@/components/ui/button";
 import { 
   Users, 
@@ -52,14 +53,7 @@ export default function PengurusPage() {
         pengurus.map(async (p) => {
           let finalUrl = p.fotoUrl;
           if (p.foto) {
-            const formData = new FormData();
-            formData.append("file", p.foto);
-            const res = await axios.post("/api/upload", formData, {
-              headers: {
-                "Content-Type": "multipart/form-data",
-              },
-            });
-            finalUrl = res.data.url;
+            finalUrl = await uploadImageFile(p.foto, { maxDimension: 1024 });
           }
           return { ...p, fotoUrl: finalUrl, foto: null };
         })

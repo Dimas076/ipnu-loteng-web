@@ -23,6 +23,13 @@ export function GallerySlideshow({ images, title, category }: GallerySlideshowPr
     return () => clearInterval(interval);
   }, [validImages.length]);
 
+  useEffect(() => {
+    if (validImages.length <= 1) return;
+    const nextIdx = (currentIndex + 1) % validImages.length;
+    const preload = new window.Image();
+    preload.src = validImages[nextIdx];
+  }, [currentIndex, validImages]);
+
   if (validImages.length === 0) {
     return (
       <div className="w-full h-full bg-muted flex items-center justify-center text-xs text-muted-foreground">

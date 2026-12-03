@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import axios from "@/lib/axios";
+import { uploadImageFile } from "@/lib/upload-image";
 import { Button } from "@/components/ui/button";
 import { Plus, Edit, Trash2, Users, Calendar, Clock, MapPin, X } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -163,29 +164,16 @@ export default function AdminAgendaPage() {
       
       // Handle file upload if a file was selected
       if (selectedFile) {
-        const fileFormData = new FormData();
-        fileFormData.append("file", selectedFile);
-        
-        const uploadRes = await axios.post("/api/upload", fileFormData, {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        });
-        
-        if (uploadRes.data.success) {
-          imageUrl = uploadRes.data.url;
-        }
+        imageUrl = await uploadImageFile(selectedFile);
       }
 
       // Handle logos upload
       for (let i = 0; i < selectedLogos.length; i++) {
         if (selectedLogos[i]) {
-          const fileFormData = new FormData();
-          fileFormData.append("file", selectedLogos[i] as File);
-          const uploadRes = await axios.post("/api/upload", fileFormData, { headers: { "Content-Type": "multipart/form-data" } });
-          if (uploadRes.data.success) {
-            logosUrls[i] = uploadRes.data.url;
-          }
+          logosUrls[i] = await uploadImageFile(selectedLogos[i] as File, {
+            maxDimension: 1024,
+            preserveTransparency: true,
+          });
         }
       }
 

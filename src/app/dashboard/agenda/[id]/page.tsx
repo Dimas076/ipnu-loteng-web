@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import axios from "@/lib/axios";
+import { uploadImageFile } from "@/lib/upload-image";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, CheckCircle, Clock, Upload, Loader2, FileIcon, ClipboardList } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -58,17 +59,7 @@ export default function AdminAgendaParticipantsPage() {
     if (!file || !uploadingId) return;
 
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-
-      // Upload file first
-      const uploadRes = await axios.post("/api/upload", formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
-
-      const fileUrl = uploadRes.data.url;
+      const fileUrl = await uploadImageFile(file);
 
       // Save to participant
       await axios.post(`/api/participants/${uploadingId}/sertifikat`, { url: fileUrl });

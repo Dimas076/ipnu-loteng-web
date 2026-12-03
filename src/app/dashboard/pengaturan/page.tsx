@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import axios from "@/lib/axios";
+import { uploadImageFile } from "@/lib/upload-image";
 import { Button } from "@/components/ui/button";
 import { User, Lock, Save, LayoutGrid, Link2, Image as ImageIcon, Trash2, Edit } from "lucide-react";
 import { useSite } from "@/contexts/SiteContext";
@@ -61,14 +62,7 @@ export default function PengaturanPage() {
       let finalHero3 = heroImage3Url;
       let finalTentangKami = tentangKamiImageUrl;
 
-      const uploadImage = async (file: File) => {
-        const formData = new FormData();
-        formData.append("file", file);
-        const res = await axios.post("/api/upload", formData, {
-          headers: { "Content-Type": "multipart/form-data" },
-        });
-        return res.data.url;
-      };
+      const uploadImage = (file: File) => uploadImageFile(file);
 
       if (heroImage1File) finalHero1 = await uploadImage(heroImage1File);
       if (heroImage2File) finalHero2 = await uploadImage(heroImage2File);

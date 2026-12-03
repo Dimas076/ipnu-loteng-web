@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Plus, Trash2, Edit, Image as ImageIcon, CheckCircle2, Loader2 } from "lucide-react";
 import axios from "@/lib/axios";
+import { uploadImageFile } from "@/lib/upload-image";
 import { Skeleton } from "@/components/ui/skeleton";
 
 interface GaleriPhoto {
@@ -73,13 +74,8 @@ export default function GaleriPage() {
       if (selectedFiles.length > 0) {
         const imageUrls: string[] = [];
         for (const file of selectedFiles) {
-          const formData = new FormData();
-          formData.append("file", file);
-          const uploadRes = await axios.post("/api/upload", formData, {
-            headers: { "Content-Type": "multipart/form-data" },
-          });
-          if (!uploadRes.data.success) throw new Error("Gagal upload gambar");
-          imageUrls.push(uploadRes.data.url);
+          const uploadedUrl = await uploadImageFile(file);
+          imageUrls.push(uploadedUrl);
         }
         imageUrlsStr = imageUrls.join(",");
       }
