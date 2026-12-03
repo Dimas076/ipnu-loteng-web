@@ -1,5 +1,6 @@
 import { NextResponse, NextRequest } from 'next/server';
 import prisma from '@/lib/prisma';
+import { generateUniqueBeritaSlug } from '@/lib/berita-slug';
 
 export async function GET(request: NextRequest) {
   try {
@@ -23,10 +24,13 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { title, slug, content, status, image, category, excerpt, authorName } = body;
 
+    const finalTitle = title || 'Berita Baru';
+    const finalSlug = await generateUniqueBeritaSlug(slug || finalTitle);
+
     const post = await prisma.berita.create({
       data: {
-        title: title || 'Berita Baru',
-        slug: slug || `berita-${Date.now()}`,
+        title: finalTitle,
+        slug: finalSlug,
         content: content || '',
         excerpt: excerpt || null,
         status: status || 'draft',

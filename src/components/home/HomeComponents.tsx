@@ -1,15 +1,12 @@
 "use client";
 
+import { useState, useEffect, useRef } from "react";
 import { motion, Variants } from "framer-motion";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { 
   ArrowRight, 
   ChevronRight,
-  Sparkles,
-  Calendar,
-  Clock,
-  User,
   Image as ImageIcon
 } from "lucide-react";
 import { GallerySlideshow } from "@/components/ui/GallerySlideshow";
@@ -24,140 +21,133 @@ const itemVariants: Variants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: "easeOut" } },
 };
 
-export function HeroSection({ profile }: { profile?: any }) {
-  const heroImages = [
-    profile?.hero_image_1 || null,
-    profile?.hero_image_2 || null,
-    profile?.hero_image_3 || null,
-  ];
-
-  return (
-    <section className="relative pt-8 pb-14 sm:pt-12 sm:pb-20 md:pt-16 md:pb-24 overflow-hidden bg-background">
-      <div className="container mx-auto px-4 sm:px-6 max-w-6xl relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
-
-          {/* Left Column: Editorial Headline & Actions */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-7 flex flex-col text-left max-w-2xl mx-auto lg:mx-0"
-          >
-            {/* Subtle Eyebrow Tag */}
-            <div className="inline-flex items-center gap-2 mb-4">
-              <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-              <span className="text-xs sm:text-sm font-bold text-primary tracking-wider uppercase">
-                PC IPNU Lombok Tengah
-              </span>
-            </div>
-
-            {/* Main Headline */}
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] font-extrabold tracking-tight text-foreground leading-[1.15] mb-5">
-              Membina Generasi,{" "}
-              <span className="text-primary block sm:inline">Bergerak Riang Gembira.</span>
-            </h1>
-
-            {/* Lead Narrative */}
-            <p className="text-base sm:text-lg text-muted-foreground leading-relaxed mb-8 max-w-xl">
-              Wadah kaderisasi intelektual, spiritual, dan sosial bagi para pelajar Nahdlatul Ulama di Lombok Tengah. Meneguhkan tradisi keaswajaan untuk melahirkan pelajar yang berilmu, mandiri, dan berakhlak mulia.
-            </p>
-
-            {/* Action Buttons */}
-            <div className="grid grid-cols-2 sm:flex sm:flex-row gap-2.5 sm:gap-3.5 w-full sm:w-auto">
-              <Button 
-                size="lg" 
-                className="rounded-xl h-11 sm:h-12 px-3 sm:px-7 text-xs sm:text-base font-semibold group shadow-sm hover:shadow transition-all justify-center" 
-                asChild
-              >
-                <Link href="/agenda">
-                  <span>
-                    <span className="hidden sm:inline">Lihat </span>Agenda Kegiatan
-                  </span>
-                  <ArrowRight className="ml-1 sm:ml-2 h-3.5 sm:h-4 w-3.5 sm:w-4 group-hover:translate-x-1 transition-transform shrink-0" />
-                </Link>
-              </Button>
-              <Button 
-                variant="outline" 
-                size="lg" 
-                className="rounded-xl h-11 sm:h-12 px-3 sm:px-7 text-xs sm:text-base font-semibold border-border bg-card/60 hover:bg-muted transition-all justify-center text-foreground" 
-                asChild
-              >
-                <Link href="/berita">
-                  <span>
-                    <span className="hidden sm:inline">Warta & </span>Kabar Terbaru
-                  </span>
-                </Link>
-              </Button>
-            </div>
-          </motion.div>
-
-          {/* Right Column: Dynamic Photographic Composition */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
-            className="lg:col-span-5 w-full mt-2 lg:mt-0"
-          >
-            <div className="relative">
-              {/* Main Photo Frame */}
-              <div className="rounded-2xl overflow-hidden border border-border shadow-lg aspect-[4/3] sm:aspect-[16/10] lg:aspect-[4/3] relative bg-muted group">
-                {heroImages[0] ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img 
-                    src={heroImages[0]} 
-                    alt="Kegiatan PC IPNU Lombok Tengah" 
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" 
-                  />
-                ) : (
-                  <div className="w-full h-full bg-gradient-to-br from-primary/15 via-primary/5 to-muted flex flex-col items-center justify-center p-6 text-center">
-                    <span className="text-4xl font-black text-primary/25 tracking-tighter">IPNU</span>
-                    <span className="text-xs text-muted-foreground mt-2 font-medium">Lombok Tengah</span>
-                  </div>
-                )}
-              </div>
-
-              {/* Secondary Sub-Photo (Desktop only, subtle overlap feel) */}
-              {heroImages[1] && (
-                <div className="hidden sm:block absolute -bottom-5 -left-5 w-36 h-24 rounded-xl overflow-hidden border-2 border-background shadow-md bg-muted">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img 
-                    src={heroImages[1]} 
-                    alt="Aktivitas Pelajar" 
-                    className="w-full h-full object-cover" 
-                  />
-                </div>
-              )}
-            </div>
-          </motion.div>
-
-        </div>
-      </div>
-    </section>
-  );
+export interface Stat {
+  value: string;
+  label: string;
 }
 
-interface Stat { value: string; label: string; }
+export function HeroSection({ profile: _profile, stats = [] }: { profile?: any; stats?: Stat[] }) {
+  const heroBackground = "/hero-pelantikan.jpg";
 
-export function StatsStrip({ stats }: { stats: Stat[] }) {
+  const [imgLoaded, setImgLoaded] = useState(false);
+  const imgRef = useRef<HTMLImageElement>(null);
+
+  useEffect(() => {
+    if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+      setImgLoaded(true);
+    }
+  }, []);
+
   return (
-    <section className="py-8 sm:py-12 bg-surface-container-low/60 border-y border-border/60">
-      <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 lg:gap-0 lg:divide-x lg:divide-border/60">
-          {stats.map((stat, i) => (
-            <div
-              key={i}
-              className="flex flex-col items-center text-center px-2 sm:px-4 py-2"
-            >
-              <span className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-primary mb-1.5 leading-none">
-                {stat.value}
-              </span>
-              <span className="text-xs sm:text-sm font-semibold text-foreground/80 leading-snug max-w-[150px]">
-                {stat.label}
-              </span>
-            </div>
-          ))}
-        </div>
+    <section className="relative min-h-[460px] sm:min-h-[600px] lg:min-h-[660px] lg:max-h-[780px] flex flex-col justify-between overflow-hidden bg-[#041d11] text-white">
+      {/* Single Full-Bleed Background Image Covering Full Hero Height on All Viewports */}
+      <div className="absolute inset-0 z-0">
+        {!imgLoaded && (
+          <div className="absolute inset-0 shimmer bg-[#062918]" aria-hidden="true" />
+        )}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          ref={imgRef}
+          src={heroBackground}
+          alt="Pelantikan PC IPNU Lombok Tengah"
+          loading="eager"
+          decoding="async"
+          fetchPriority="high"
+          onLoad={() => setImgLoaded(true)}
+          onError={() => setImgLoaded(true)}
+          className={`w-full h-full object-cover object-[center_22%] sm:object-[center_24%] transition-opacity duration-500 ${
+            imgLoaded ? "opacity-100" : "opacity-0"
+          }`}
+        />
+        {/* Readability Scrim */}
+        <div
+          className="absolute inset-0 bg-gradient-to-b from-[#041b10]/70 via-[#041b10]/55 to-[#041b10]/88"
+          aria-hidden="true"
+        />
+        <div className="absolute inset-0 bg-black/20 sm:bg-black/25" aria-hidden="true" />
       </div>
+
+      {/* Centered Editorial Content */}
+      <div className="container mx-auto px-4 sm:px-6 max-w-5xl relative z-10 flex-1 flex flex-col items-center justify-center text-center pt-10 pb-7 sm:pt-20 sm:pb-14">
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          className="flex flex-col items-center w-full"
+        >
+          {/* Subtle Identity Indicator */}
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-md mb-4 sm:mb-7">
+            <span className="w-2 h-2 rounded-full bg-[#cff17e]" aria-hidden="true" />
+            <span className="text-[11px] sm:text-xs font-semibold tracking-widest uppercase text-white/95">
+              PC IPNU Lombok Tengah
+            </span>
+          </div>
+
+          {/* Centered Main Headline */}
+          <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-[4rem] font-extrabold tracking-tight text-white leading-[1.12] max-w-4xl mb-3.5 sm:mb-5">
+            Membina Generasi,
+            <br className="hidden sm:block" />{" "}
+            Bergerak Riang Gembira.
+          </h1>
+
+          {/* Subtitle Narrative */}
+          <p className="text-sm sm:text-base md:text-lg text-white/85 leading-relaxed max-w-2xl mb-6 sm:mb-9">
+            Wadah kaderisasi intelektual, spiritual, dan sosial bagi para pelajar Nahdlatul Ulama di Lombok Tengah. Meneguhkan tradisi keaswajaan untuk melahirkan pelajar yang berilmu, mandiri, dan berakhlak mulia.
+          </p>
+
+          {/* Action Buttons */}
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 w-full sm:w-auto">
+            <Button
+              size="lg"
+              className="rounded-full h-11 sm:h-12 px-5 sm:px-7 text-xs sm:text-sm md:text-base font-bold bg-[#cff17e] hover:bg-[#dbf797] text-[#052e16] border-0 shadow-lg transition-all group"
+              asChild
+            >
+              <Link href="/agenda">
+                <span>
+                  <span className="hidden sm:inline">Lihat </span>Agenda Kegiatan
+                </span>
+                <ArrowRight className="ml-1.5 sm:ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform shrink-0" />
+              </Link>
+            </Button>
+
+            <Button
+              variant="outline"
+              size="lg"
+              className="rounded-full h-11 sm:h-12 px-5 sm:px-7 text-xs sm:text-sm md:text-base font-semibold border-white/30 bg-white/10 hover:bg-white/20 text-white hover:text-white backdrop-blur-md transition-all"
+              asChild
+            >
+              <Link href="/berita">
+                <span>
+                  <span className="hidden sm:inline">Warta & </span>Kabar Terbaru
+                </span>
+              </Link>
+            </Button>
+          </div>
+        </motion.div>
+      </div>
+
+      {/* Integrated PAC / PR / PK / Anggota Metrics Bar inside Hero */}
+      {stats.length > 0 && (
+        <div className="relative z-10 w-full border-t border-white/15 bg-black/25 backdrop-blur-sm">
+          <div className="container mx-auto px-4 sm:px-6 max-w-6xl py-4 sm:py-7">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-y-4 sm:gap-y-6 gap-x-4 lg:gap-0 lg:divide-x lg:divide-white/15">
+              {stats.map((stat, i) => (
+                <div
+                  key={i}
+                  className="flex flex-col items-center text-center px-2 sm:px-4"
+                >
+                  <span className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-[#cff17e] leading-none mb-1.5">
+                    {stat.value}
+                  </span>
+                  <span className="text-xs sm:text-sm font-medium text-white/85 leading-snug">
+                    {stat.label}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

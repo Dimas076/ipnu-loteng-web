@@ -7,7 +7,7 @@ interface SiteContextType {
   setLogoUrl: (url: string | null) => void;
 }
 
-const DEFAULT_LOGO = "/logo-ipnu.png";
+const DEFAULT_LOGO = "/icon-web-loteng.png";
 
 const SiteContext = createContext<SiteContextType>({
   logoUrl: DEFAULT_LOGO,
@@ -18,10 +18,11 @@ export const SiteProvider = ({ children }: { children: React.ReactNode }) => {
   const [logoUrl, setLogoUrl] = useState<string | null>(DEFAULT_LOGO);
 
   useEffect(() => {
-    // Muat logo dari local storage saat aplikasi berjalan
     const savedLogo = localStorage.getItem("site_logo");
-    if (savedLogo) {
+    if (savedLogo && savedLogo !== "/logo-ipnu.png") {
       setLogoUrl(savedLogo);
+    } else if (savedLogo === "/logo-ipnu.png") {
+      localStorage.setItem("site_logo", DEFAULT_LOGO);
     }
   }, []);
 

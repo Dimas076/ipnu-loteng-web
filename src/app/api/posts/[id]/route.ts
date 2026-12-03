@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
+import { generateUniqueBeritaSlug } from '@/lib/berita-slug';
 
 export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -31,12 +32,25 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
     const { id: paramId } = await params;
     const id = parseInt(paramId);
     const body = await request.json();
-    const { title, content, status, image, category, excerpt, authorName } = body;
+    const { title, slug, content, status, image, category, excerpt, authorName } = body;
+
+    const existing = await prisma.berita.findUnique({ where: { id } });
+    if (!existing) {
+      return NextResponse.json({ status: 'error', message: 'Berita tidak ditemukan' }, { status: 404 });
+    }
+
+    const nextTitle = title || existing.title;
+    const isLegacySlug = /^berita-\d+$/.test(existing.slug);
+    const shouldUpdateSlug = Boolean(slug) || (title && title !== existing.title) || isLegacySlug;
+    const nextSlug = shouldUpdateSlug
+      ? await generateUniqueBeritaSlug(slug || nextTitle, id)
+      : existing.slug;
 
     const post = await prisma.berita.update({
       where: { id },
       data: {
         title: title || undefined,
+        slug: nextSlug,
         content: content || undefined,
         excerpt: excerpt !== undefined ? excerpt : undefined,
         status: status || undefined,

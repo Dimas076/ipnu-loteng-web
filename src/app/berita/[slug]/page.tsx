@@ -8,6 +8,7 @@ import Link from "next/link";
 import prisma from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import { ShareButton } from "@/components/ui/ShareButton";
+import { buildPlainExcerpt, resolveOgImageUrl } from "@/lib/seo";
 
 export const revalidate = 60; // ISR 60 seconds
 
@@ -21,42 +22,6 @@ const getPublishedBerita = cache(async (slug: string) => {
   return berita;
 });
 
-function buildNewsDescription(excerpt?: string | null, content?: string | null): string {
-  const raw = excerpt?.trim() || content || "";
-  const plain = raw
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/gi, " ")
-    .replace(/&amp;/gi, "&")
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'")
-    .replace(/&lt;/gi, "<")
-    .replace(/&gt;/gi, ">")
-    .replace(/&ldquo;|&rdquo;/gi, '"')
-    .replace(/&lsquo;|&rsquo;/gi, "'")
-    .replace(/&ndash;/gi, "-")
-    .replace(/&mdash;/gi, "-")
-    .replace(/\s+/g, " ")
-    .trim();
-
-  if (!plain) {
-    return "Baca warta dan kabar terbaru dari Pimpinan Cabang IPNU Kabupaten Lombok Tengah.";
-  }
-
-  if (plain.length <= 160) return plain;
-  const sliced = plain.slice(0, 157);
-  const lastSpace = sliced.lastIndexOf(" ");
-  return (lastSpace > 100 ? sliced.slice(0, lastSpace) : sliced) + "...";
-}
-
-function resolveOgImage(image?: string | null): string {
-  if (!image) return "/hero-ipnu.png";
-  const trimmed = image.trim();
-  if (trimmed.startsWith("http://") || trimmed.startsWith("https://") || trimmed.startsWith("/")) {
-    return trimmed;
-  }
-  return "/hero-ipnu.png";
-}
-
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const berita = await getPublishedBerita(slug);
@@ -68,8 +33,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     };
   }
 
-  const description = buildNewsDescription(berita.excerpt, berita.content);
-  const ogImage = resolveOgImage(berita.image);
+  const description = buildPlainExcerpt(berita.excerpt, berita.content);
+  const ogImage = resolveOgImageUrl(berita.image);
   const ogTitle = `${berita.title} - PC IPNU Lombok Tengah`;
 
   return {
@@ -89,7 +54,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
         {
           url: ogImage,
           width: 1200,
-          height: 630,
+          height: 675,
           alt: berita.title,
         },
       ],

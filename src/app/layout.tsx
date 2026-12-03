@@ -4,6 +4,7 @@ import "./globals.css";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { SiteProvider } from "@/contexts/SiteContext";
 import NextTopLoader from "nextjs-toploader";
+import { resolveOgImageUrl } from "@/lib/seo";
 
 const manrope = Manrope({
   subsets: ["latin"],
@@ -18,6 +19,7 @@ const plusJakarta = Plus_Jakarta_Sans({
 
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://ipnu-loteng.vercel.app";
+const defaultOgImage = resolveOgImageUrl();
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -33,9 +35,9 @@ export const metadata: Metadata = {
     siteName: "IPNU Lombok Tengah",
     images: [
       {
-        url: "/hero-ipnu.png",
+        url: defaultOgImage,
         width: 1200,
-        height: 630,
+        height: 675,
         alt: "PC IPNU Kabupaten Lombok Tengah",
       },
     ],
@@ -46,7 +48,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "IPNU Lombok Tengah",
     description: "Portal resmi Pimpinan Cabang Ikatan Pelajar Nahdlatul Ulama (PC IPNU) Kabupaten Lombok Tengah.",
-    images: ["/hero-ipnu.png"],
+    images: [defaultOgImage],
   },
 };
 

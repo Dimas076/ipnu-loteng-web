@@ -34,8 +34,8 @@ export function Navbar() {
         {/* Brand */}
         <Link href="/" className="flex items-center space-x-3 shrink-0">
           <img 
-            src={logoUrl || "/logo-ipnu.png"} 
-            alt="Logo IPNU" 
+            src={logoUrl || "/icon-web-loteng.png"} 
+            alt="Logo IPNU Lombok Tengah" 
             className="h-9 w-9 object-contain shrink-0" 
           />
           <div className="flex flex-col">
@@ -126,8 +126,8 @@ export function Navbar() {
         <div className="h-16 flex items-center justify-between px-4 border-b border-border bg-white shrink-0">
           <div className="flex items-center gap-3">
             <img 
-              src={logoUrl || "/logo-ipnu.png"} 
-              alt="Logo IPNU" 
+              src={logoUrl || "/icon-web-loteng.png"} 
+              alt="Logo IPNU Lombok Tengah" 
               className="h-8 w-8 object-contain shrink-0" 
             />
             <div className="flex flex-col">

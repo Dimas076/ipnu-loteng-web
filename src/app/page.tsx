@@ -2,7 +2,6 @@ import { MainLayout } from "@/components/layouts/MainLayout";
 import prisma from "@/lib/prisma";
 import {
   HeroSection,
-  StatsStrip,
   TentangKami,
   ProgramSection,
   KabarTerbaru,
@@ -61,8 +60,7 @@ export default async function Home() {
 
   return (
     <MainLayout>
-      <HeroSection profile={profile} />
-      <StatsStrip stats={stats} />
+      <HeroSection profile={profile} stats={stats} />
       <TentangKami sejarahImage={profile?.tentang_kami_image} />
       <ProgramSection />
       <KabarTerbaru berita={beritaTerbaru} />
