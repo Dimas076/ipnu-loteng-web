@@ -1,3 +1,5 @@
+import { cache } from "react";
+import type { Metadata } from "next";
 import { MainLayout } from "@/components/layouts/MainLayout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -9,16 +11,105 @@ import { ShareButton } from "@/components/ui/ShareButton";
 
 export const revalidate = 60; // ISR 60 seconds
 
+const getPublishedBerita = cache(async (slug: string) => {
+  const berita = await prisma.berita.findUnique({
+    where: { slug },
+  });
+  if (!berita || berita.status !== "published") {
+    return null;
+  }
+  return berita;
+});
+
+function buildNewsDescription(excerpt?: string | null, content?: string | null): string {
+  const raw = excerpt?.trim() || content || "";
+  const plain = raw
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&ldquo;|&rdquo;/gi, '"')
+    .replace(/&lsquo;|&rsquo;/gi, "'")
+    .replace(/&ndash;/gi, "-")
+    .replace(/&mdash;/gi, "-")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (!plain) {
+    return "Baca warta dan kabar terbaru dari Pimpinan Cabang IPNU Kabupaten Lombok Tengah.";
+  }
+
+  if (plain.length <= 160) return plain;
+  const sliced = plain.slice(0, 157);
+  const lastSpace = sliced.lastIndexOf(" ");
+  return (lastSpace > 100 ? sliced.slice(0, lastSpace) : sliced) + "...";
+}
+
+function resolveOgImage(image?: string | null): string {
+  if (!image) return "/hero-ipnu.png";
+  const trimmed = image.trim();
+  if (trimmed.startsWith("http://") || trimmed.startsWith("https://") || trimmed.startsWith("/")) {
+    return trimmed;
+  }
+  return "/hero-ipnu.png";
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const berita = await getPublishedBerita(slug);
+
+  if (!berita) {
+    return {
+      title: "Berita Tidak Ditemukan",
+      description: "Artikel berita yang Anda cari tidak ditemukan atau belum dipublikasikan.",
+    };
+  }
+
+  const description = buildNewsDescription(berita.excerpt, berita.content);
+  const ogImage = resolveOgImage(berita.image);
+  const ogTitle = `${berita.title} - PC IPNU Lombok Tengah`;
+
+  return {
+    title: berita.title,
+    description,
+    openGraph: {
+      title: ogTitle,
+      description,
+      url: `/berita/${berita.slug}`,
+      siteName: "IPNU Lombok Tengah",
+      locale: "id_ID",
+      type: "article",
+      publishedTime: berita.createdAt.toISOString(),
+      authors: [berita.authorName || "Tim Redaksi IPNU"],
+      section: berita.category || "Berita",
+      images: [
+        {
+          url: ogImage,
+          width: 1200,
+          height: 630,
+          alt: berita.title,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: ogTitle,
+      description,
+      images: [ogImage],
+    },
+  };
+}
+
 export default async function BeritaDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const resolvedParams = await params;
   const slug = resolvedParams.slug;
   
-  // Ambil detail berita
-  const berita = await prisma.berita.findUnique({
-    where: { slug }
-  });
+  const berita = await getPublishedBerita(slug);
 
-  if (!berita || berita.status !== "published") {
+  if (!berita) {
     notFound();
   }
 

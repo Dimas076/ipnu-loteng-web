@@ -28,7 +28,8 @@ export function ShareButton({ title }: { title: string }) {
   const url = typeof window !== 'undefined' ? window.location.href : '';
 
   const shareWhatsApp = () => {
-    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(title + " - " + url)}`, '_blank');
+    const shareUrl = window.location.href;
+    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(`${title}\n\n${shareUrl}`)}`, '_blank');
   };
 
   const shareFacebook = () => {

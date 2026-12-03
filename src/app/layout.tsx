@@ -17,7 +17,10 @@ const plusJakarta = Plus_Jakarta_Sans({
 
 
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://ipnu-loteng.vercel.app";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     default: "IPNU Lombok Tengah | Belajar, Berjuang, Bertaqwa",
     template: "%s | IPNU Lombok Tengah"
@@ -26,18 +29,24 @@ export const metadata: Metadata = {
   openGraph: {
     title: "IPNU Lombok Tengah",
     description: "Portal resmi Pimpinan Cabang Ikatan Pelajar Nahdlatul Ulama (PC IPNU) Kabupaten Lombok Tengah.",
-    url: "https://ipnuloteng.or.id",
+    url: "/",
     siteName: "IPNU Lombok Tengah",
     images: [
       {
-        url: "https://upload.wikimedia.org/wikipedia/id/3/3a/Logo_IPNU.png",
-        width: 800,
-        height: 600,
-        alt: "Logo IPNU",
+        url: "/hero-ipnu.png",
+        width: 1200,
+        height: 630,
+        alt: "PC IPNU Kabupaten Lombok Tengah",
       },
     ],
     locale: "id_ID",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "IPNU Lombok Tengah",
+    description: "Portal resmi Pimpinan Cabang Ikatan Pelajar Nahdlatul Ulama (PC IPNU) Kabupaten Lombok Tengah.",
+    images: ["/hero-ipnu.png"],
   },
 };
 
