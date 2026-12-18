@@ -6,7 +6,6 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { 
   ArrowLeft, 
-  ArrowRight,
   Target, 
   Shield, 
   TrendingUp, 
@@ -22,8 +21,7 @@ import {
   Briefcase, 
   MonitorPlay, 
   Newspaper, 
-  Music,
-  Sparkles
+  Music
 } from "lucide-react";
 import Link from "next/link";
 
@@ -107,6 +105,13 @@ export default function ProgramPage() {
         <div className="absolute top-0 right-0 translate-x-1/3 -translate-y-1/4 w-[600px] h-[600px] bg-primary/5 rounded-full blur-[100px] pointer-events-none" />
         
         <div className="container mx-auto px-4 max-w-6xl relative z-10">
+          <Link
+            href="/#program"
+            className="inline-flex items-center text-muted-foreground hover:text-primary mb-8 transition-colors text-xs sm:text-sm font-semibold"
+          >
+            <ArrowLeft className="h-4 w-4 mr-1.5" />
+            Kembali ke Program Kami
+          </Link>
           
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             {/* Left: Typography */}

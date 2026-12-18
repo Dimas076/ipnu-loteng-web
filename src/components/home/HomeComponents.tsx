@@ -241,32 +241,32 @@ const programs = [
   {
     title: "Kaderisasi dan Kepemimpinan",
     desc: "Masa Kesetiaan Anggota (Makesta) dan Latihan Kader Muda (Lakmud) untuk mencetak kader yang berintegritas dan tangguh.",
-    link: "/agenda",
+    link: "/program/kaderisasi",
     badge: "Kaderisasi"
   },
   {
     title: "Kajian Aswaja dan Pesantren",
     desc: "Halaqah keislaman, kajian kitab kuning, dan penguatan moderasi beragama bagi para pelajar di era modern.",
-    link: "/berita",
+    link: "/program/kajian",
     badge: "Keilmuan"
   },
   {
     title: "Advokasi dan Hak Pelajar",
     desc: "Pendampingan konseling pelajar, pencegahan perundungan di sekolah, dan fasilitasi beasiswa pendidikan.",
-    link: "/berita",
+    link: "/program/advokasi",
     badge: "Advokasi"
   },
   {
     title: "Pengembangan Minat dan Bakat",
     desc: "Pelatihan literasi digital, desain grafis, jurnalistik santri, dan keolahragaan pelajar.",
-    link: "/agenda",
+    link: "/program/pengembangan",
     badge: "Kreativitas"
   }
 ];
 
 export function ProgramSection() {
   return (
-    <section className="py-14 sm:py-20 md:py-24 bg-surface-container-low/40 border-b border-border/60">
+    <section id="program" className="py-14 sm:py-20 md:py-24 bg-surface-container-low/40 border-b border-border/60">
       <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
         {/* Section Header */}
         <div className="max-w-2xl mb-10 sm:mb-14">
